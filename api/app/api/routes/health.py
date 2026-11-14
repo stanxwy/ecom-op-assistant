@@ -1,13 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 
-from app.db.session import get_db
+from app.deps import DBSession
 
 router = APIRouter(tags=["health"])
 
-
 @router.get("/health")
-def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
+async def health_check(db: DBSession) -> dict[str, str]:
     now = db.execute(text("SELECT now()")).scalar()
     return {"status": "ok", "timestamp": str(now)}
