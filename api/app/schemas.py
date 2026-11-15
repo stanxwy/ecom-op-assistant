@@ -929,7 +929,89 @@ class WorkflowDefinitionRead(BaseModel):
     required_context_any: list[str] = Field(default_factory=list)
     default_risk_level: AgentRiskLevel
 
+class TextModelSettingsRead(BaseModel):
+    base_url: str = ""
+    api_key_masked: str = ""
+    has_api_key: bool = False
+    model: str = ""
 
+
+class ImageModelSettingsRead(BaseModel):
+    provider: str = ""
+    base_url: str = ""
+    api_key_masked: str = ""
+    has_api_key: bool = False
+    model: str = ""
+    size: str = "1024*1024"
+    workspace_id: str = ""
+    poll_interval_seconds: int = 5
+    poll_max_attempts: int = 24
+
+
+class VideoModelSettingsRead(BaseModel):
+    provider: str = ""
+    base_url: str = ""
+    api_key_masked: str = ""
+    has_api_key: bool = False
+    model: str = ""
+    size: str = "1280*720"
+    duration: int = 2
+    workspace_id: str = ""
+    poll_interval_seconds: int = 10
+    poll_max_attempts: int = 36
+
+
+class ModelSettingsRead(BaseModel):
+    # 设置读取模型只返回脱敏值和 has_api_key，前端不会拿到明文供应商密钥。
+    text: TextModelSettingsRead
+    image: ImageModelSettingsRead
+    video: VideoModelSettingsRead
+
+
+class TextModelSettingsUpdate(BaseModel):
+    base_url: str | None = None
+    api_key: str | None = None
+    model: str | None = None
+
+
+class ImageModelSettingsUpdate(BaseModel):
+    provider: str | None = None
+    base_url: str | None = None
+    api_key: str | None = None
+    model: str | None = None
+    size: str | None = None
+    workspace_id: str | None = None
+    poll_interval_seconds: int | None = Field(default=None, ge=1)
+    poll_max_attempts: int | None = Field(default=None, ge=1)
+
+
+class VideoModelSettingsUpdate(BaseModel):
+    provider: str | None = None
+    base_url: str | None = None
+    api_key: str | None = None
+    model: str | None = None
+    size: str | None = None
+    duration: int | None = Field(default=None, ge=1)
+    workspace_id: str | None = None
+    poll_interval_seconds: int | None = Field(default=None, ge=1)
+    poll_max_attempts: int | None = Field(default=None, ge=1)
+
+
+class ModelSettingsUpdate(BaseModel):
+    # 设置更新按 text/image/video 局部提交，未提交目标保持原供应商配置。
+    text: TextModelSettingsUpdate | None = None
+    image: ImageModelSettingsUpdate | None = None
+    video: VideoModelSettingsUpdate | None = None
+
+
+class ModelSettingsTestRequest(BaseModel):
+    target: str = Field(pattern="^(text|image|video)$")
+
+
+class ModelSettingsTestResult(BaseModel):
+    target: str
+    ok: bool
+    message: str
 
 
 
