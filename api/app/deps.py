@@ -6,5 +6,5 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 
-DBSession = Annotated[Session, Depends(get_db)]
+SessionDep = Annotated[Session, Depends(get_db)]
 # 以后 Redis、分页、租户等依赖都往这里放

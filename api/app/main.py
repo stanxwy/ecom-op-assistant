@@ -1,7 +1,9 @@
+import uvicorn
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health
+from app.api.routes import auth, health
 from app.core.config import get_settings
 
 
@@ -15,3 +17,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(health.router)
+app.include_router(auth.router, prefix="/api/v1")
+
+def main():
+    print("Hello from api!")
+    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+
+if __name__ == "__main__":
+   main()
