@@ -1,0 +1,1 @@
+call uv run python -m pytest tests/test_health.py tests/test_auth.py tests/test_bootstrap.py tests/test_users.py tests/test_permissions.py -q
