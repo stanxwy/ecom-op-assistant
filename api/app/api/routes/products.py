@@ -72,6 +72,7 @@ from app.schemas import (
     ReviewReportRead,
     ReviewReportUpdate,
 )
+from app.services.ad_experiments import build_ad_experiment_payload
 from app.services.ad_experiment_stats import build_ad_experiment_dashboard
 from app.services.ad_recommendations import generate_ad_recommendation as build_ad_recommendation
 from app.services.competitor_monitoring import next_check_time, run_competitor_monitor
@@ -1151,7 +1152,27 @@ def generate_ad_experiment(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> AdExperiment:
-    raise HTTPException(status_code=501, detail="本阶段尚未接入，请完成后续大模型或 Agent 章节。")
+    """处理生成投放实验接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    get_product_or_404(db, product_id)
+    product = db.scalars(
+        select(Product)
+        .where(Product.id == product_id)
+        .options(
+            selectinload(Product.generated_assets),
+            selectinload(Product.promotion_links),
+            selectinload(Product.performance_records),
+        )
+    ).first()
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+
+    # 自动生成的实验保持 draft 状态，只是帮运营准备计划草稿，不会创建真实广告计划。
+    payload = build_ad_experiment_payload(product)
+    experiment = AdExperiment(product_id=product_id, **payload)
+    db.add(experiment)
+    db.commit()
+    db.refresh(experiment)
+    return experiment
 
 
 @router.patch(
