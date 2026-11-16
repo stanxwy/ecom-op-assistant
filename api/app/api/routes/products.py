@@ -85,7 +85,7 @@ from app.services.promotion_links import (
     make_short_code,
 )
 from app.services.public_link_parse_tasks import enqueue_competitor_import_task, run_public_link_parse_task
-from app.services.review import enrich_performance_metrics
+from app.services.review import enrich_performance_metrics, generate_review as build_review_report
 
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -1244,7 +1244,39 @@ def generate_review_report(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> ReviewReport:
-    raise HTTPException(status_code=501, detail="本阶段尚未接入，请完成后续大模型或 Agent 章节。")
+    """处理生成经营复盘接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
+    get_product_or_404(db, product_id)
+    statement = (
+        select(Product)
+        .where(Product.id == product_id)
+        .options(
+            selectinload(Product.performance_records).selectinload(
+                PerformanceRecord.creative_plan
+            ),
+            selectinload(Product.performance_records).selectinload(
+                PerformanceRecord.ad_experiment
+            ),
+            selectinload(Product.performance_records).selectinload(
+                PerformanceRecord.promotion_link
+            ),
+            selectinload(Product.diagnoses),
+        )
+    )
+    product = db.scalars(statement).first()
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+
+    try:
+        review_payload = build_review_report(product)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    review_report = ReviewReport(product_id=product_id, **review_payload)
+    db.add(review_report)
+    db.commit()
+    db.refresh(review_report)
+    return review_report
 
 
 @router.post(
