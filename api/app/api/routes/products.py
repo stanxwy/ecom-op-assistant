@@ -73,6 +73,7 @@ from app.schemas import (
     ReviewReportUpdate,
 )
 from app.services.ad_experiment_stats import build_ad_experiment_dashboard
+from app.services.ad_recommendations import generate_ad_recommendation as build_ad_recommendation
 from app.services.competitor_monitoring import next_check_time, run_competitor_monitor
 from app.services.creative_plans import generate_main_image_plans, generate_video_script_plans
 from app.services.diagnosis import generate_product_diagnosis as build_product_diagnosis
@@ -1065,7 +1066,27 @@ def generate_ad_recommendation(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> AdRecommendation:
-    raise HTTPException(status_code=501, detail="本阶段尚未接入，请完成后续大模型或 Agent 章节。")
+    """处理生成投放建议接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    get_product_or_404(db, product_id)
+    product = db.scalars(
+        select(Product)
+        .where(Product.id == product_id)
+        .options(
+            selectinload(Product.creative_plans),
+            selectinload(Product.performance_records),
+            selectinload(Product.diagnoses),
+        )
+    ).first()
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+
+    # 这里仅生成可编辑的投放建议记录，不对接广告平台，也不自动调整预算。
+    payload = build_ad_recommendation(product)
+    recommendation = AdRecommendation(product_id=product_id, **payload)
+    db.add(recommendation)
+    db.commit()
+    db.refresh(recommendation)
+    return recommendation
 
 
 @router.patch(
