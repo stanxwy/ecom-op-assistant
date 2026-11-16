@@ -74,6 +74,7 @@ from app.schemas import (
 )
 from app.services.ad_experiment_stats import build_ad_experiment_dashboard
 from app.services.competitor_monitoring import next_check_time, run_competitor_monitor
+from app.services.diagnosis import generate_product_diagnosis as build_product_diagnosis
 from app.services.generated_assets import sync_generated_assets_from_creative_plans
 from app.services.inventory import InventoryAdjustmentError, adjust_inventory, create_inventory_item_for_sku
 from app.services.link_extraction import LinkExtractionError, fetch_competitor_profile
@@ -84,6 +85,7 @@ from app.services.promotion_links import (
 )
 from app.services.public_link_parse_tasks import enqueue_competitor_import_task, run_public_link_parse_task
 from app.services.review import enrich_performance_metrics
+
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -1190,7 +1192,23 @@ def generate_product_diagnosis(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> ProductDiagnosis:
-    raise HTTPException(status_code=501, detail="本阶段尚未接入，请完成后续大模型或 Agent 章节。")
+    """处理生成商品诊断接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
+    get_product_or_404(db, product_id)
+    statement = (
+        select(Product)
+        .where(Product.id == product_id)
+        .options(selectinload(Product.competitors))
+    )
+    product = db.scalars(statement).first()
+    if product is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+    diagnosis_payload = build_product_diagnosis(product)
+    diagnosis = ProductDiagnosis(product_id=product_id, **diagnosis_payload)
+    db.add(diagnosis)
+    db.commit()
+    db.refresh(diagnosis)
+    return diagnosis
 
 
 @router.patch(
