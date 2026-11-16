@@ -240,8 +240,6 @@ uv run celery --version
 
 ### 4.1 增量接入步骤
 
-每个步骤给出该步新增的代码，按顺序从 4.1.1 追加到 4.1.6，文件就与 4.3 的完整代码一致。
-
 #### 4.1.1 创建文件并写入导入与默认常量
 
 在 `api/app/services/` 下新建 `generation_jobs.py`，第一步写入这个文件需要的全部导入。
@@ -365,7 +363,7 @@ def mark_stale_running_generation_jobs(
     timeout_minutes: int = DEFAULT_RUNNING_TIMEOUT_MINUTES,
     now: datetime | None = None,
 ) -> int:
-    """回收运行超时的任务，按重试策略重新排队或直接失败，返回处理条数。"""
+    # 回收运行超时的任务，按重试策略重新排队或直接失败，返回处理条数。
     current_time = now or datetime.now(UTC)
     deadline = current_time - timedelta(minutes=timeout_minutes)
     jobs = db.scalars(
@@ -397,7 +395,6 @@ def dispatch_generation_job(job_id: int, background_tasks: object | None = None)
     if settings.task_queue_backend == "celery":
         # 耗时生成交给独立 Worker，避免阻塞 Web 进程。
         from app.worker.tasks import run_generation_job_task
-
         run_generation_job_task.delay(job_id)
         return
 
