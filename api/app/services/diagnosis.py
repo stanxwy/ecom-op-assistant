@@ -13,14 +13,13 @@ from app.services.llm import (
 
 
 class ProductDiagnosisOutput(BaseModel):
-    """商品诊断输出结果"""
-    positioning: str = Field(min_length=1, description="一句话定位建议")
-    price_band: str = Field(min_length=1, description="价格带判断")
-    audience_insights: list[str] = Field(default_factory=list, description="人群洞察")
-    pain_points: list[str] = Field(default_factory=list, description="痛点")
-    selling_point_analysis: list[str] = Field(default_factory=list, description="卖点分析")
-    risks: list[str] = Field(default_factory=list, description="风险")
-    recommendations: list[str] = Field(default_factory=list, description="下一步动作")
+    positioning: str = Field(min_length=1)
+    price_band: str = Field(min_length=1)
+    audience_insights: list[str] = Field(default_factory=list)
+    pain_points: list[str] = Field(default_factory=list)
+    selling_point_analysis: list[str] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    recommendations: list[str] = Field(default_factory=list)
 
 
 def generate_product_diagnosis(product: Product) -> dict[str, Any]:
@@ -186,6 +185,7 @@ def _price_band(product_price: Decimal | None, competitor_prices: list[Decimal])
         position = "处于中低价格带，可优先测试转化效率"
 
     return f"{position}；竞品样本价格区间为 {min_price}-{max_price}，均价约 {avg_price:.2f}。"
+
 
 def _positioning(
     product: Product,

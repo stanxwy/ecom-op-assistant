@@ -23,8 +23,9 @@ from app.schemas import (
     StoreRead,
     StoreUpdate,
 )
-from app.services.inventory_advice import generate_inventory_advice
 
+
+from app.services.inventory_advice import generate_inventory_advice
 
 router = APIRouter(prefix="/stores", tags=["stores"])
 SessionDep = Annotated[Session, Depends(get_db)]

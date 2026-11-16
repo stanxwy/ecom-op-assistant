@@ -72,12 +72,8 @@ from app.schemas import (
     ReviewReportRead,
     ReviewReportUpdate,
 )
-from app.services.ad_experiments import build_ad_experiment_payload
 from app.services.ad_experiment_stats import build_ad_experiment_dashboard
-from app.services.ad_recommendations import generate_ad_recommendation as build_ad_recommendation
 from app.services.competitor_monitoring import next_check_time, run_competitor_monitor
-from app.services.creative_plans import generate_main_image_plans, generate_video_script_plans
-from app.services.diagnosis import generate_product_diagnosis as build_product_diagnosis
 from app.services.generated_assets import sync_generated_assets_from_creative_plans
 from app.services.inventory import InventoryAdjustmentError, adjust_inventory, create_inventory_item_for_sku
 from app.services.link_extraction import LinkExtractionError, fetch_competitor_profile
@@ -87,8 +83,11 @@ from app.services.promotion_links import (
     make_short_code,
 )
 from app.services.public_link_parse_tasks import enqueue_competitor_import_task, run_public_link_parse_task
+from app.services.ad_experiments import build_ad_experiment_payload
+from app.services.ad_recommendations import generate_ad_recommendation as build_ad_recommendation
+from app.services.creative_plans import generate_main_image_plans, generate_video_script_plans
+from app.services.diagnosis import generate_product_diagnosis as build_product_diagnosis
 from app.services.review import enrich_performance_metrics, generate_review as build_review_report
-
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -831,7 +830,7 @@ def generate_main_image_creative_plans(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> list[CreativePlan]:
-    """处理生成主图创意方案接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    """处理生成主流程图片创意plans接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
     # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
     get_product_or_404(db, product_id)
     statement = (
@@ -876,7 +875,7 @@ def generate_video_script_creative_plans(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> list[CreativePlan]:
-    """处理生成视频脚本创意方案接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    """处理生成视频script创意plans接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
     # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
     get_product_or_404(db, product_id)
     statement = (
@@ -1068,6 +1067,7 @@ def generate_ad_recommendation(
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> AdRecommendation:
     """处理生成投放建议接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
     get_product_or_404(db, product_id)
     product = db.scalars(
         select(Product)
@@ -1153,6 +1153,7 @@ def generate_ad_experiment(
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> AdExperiment:
     """处理生成投放实验接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
     get_product_or_404(db, product_id)
     product = db.scalars(
         select(Product)
@@ -1286,7 +1287,7 @@ def generate_review_report(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> ReviewReport:
-    """处理生成经营复盘接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    """处理生成审核report接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
     # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
     get_product_or_404(db, product_id)
     statement = (
@@ -1331,7 +1332,7 @@ def generate_product_diagnosis(
     db: SessionDep,
     _current_user: Annotated[User, Depends(require_edit_permission)],
 ) -> ProductDiagnosis:
-    """处理生成商品诊断接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
+    """处理生成商品商品诊断接口；完成身份、Workspace、资源归属和输入校验后返回结构化结果。"""
     # 先完成认证、Workspace 与资源归属校验，再进入会产生副作用的服务调用。
     get_product_or_404(db, product_id)
     statement = (
@@ -1342,6 +1343,7 @@ def generate_product_diagnosis(
     product = db.scalars(statement).first()
     if product is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+
     diagnosis_payload = build_product_diagnosis(product)
     diagnosis = ProductDiagnosis(product_id=product_id, **diagnosis_payload)
     db.add(diagnosis)
