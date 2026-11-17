@@ -8,10 +8,9 @@ from sqlalchemy import make_url
 API_DIR = Path(__file__).resolve().parents[2]
 
 
-
-def _is_placeholder_or_weak(value: str,*,min_length: int) -> bool:
+def _is_placeholder_or_weak(value: str, *, min_length: int) -> bool:
     normalized = value.strip().lower()
-    return len(value) < min_length or normalized.startswith("replace_with_") or normalized in {"agent","password"}
+    return len(value) < min_length or normalized.startswith("replace_with_") or normalized in {"agent", "password"}
 
 
 class Settings(BaseSettings):
@@ -41,58 +40,51 @@ class Settings(BaseSettings):
     llm_base_url: str | None = Field(default=None, alias="LLM_BASE_URL")
     llm_api_key: str | None = Field(default=None, alias="LLM_API_KEY")
     llm_model: str | None = Field(default=None, alias="LLM_MODEL")
-    image_provider: str | None = Field(default=None, alias="IMAGE_PROVIDER")
-    image_base_url: str | None = Field(default=None, alias="IMAGE_BASE_URL")
+    image_provider: str | None = Field(default="jimeng", alias="IMAGE_PROVIDER")
+    image_base_url: str | None = Field(default="https://visual.volcengineapi.com", alias="IMAGE_BASE_URL")
     image_api_key: str | None = Field(default=None, alias="IMAGE_API_KEY")
-    image_model: str | None = Field(default=None, alias="IMAGE_MODEL")
+    image_model: str | None = Field(default="jimeng_t2i_v30", alias="IMAGE_MODEL")
     image_size: str = Field(default="1024*1024", alias="IMAGE_SIZE")
     image_workspace_id: str | None = Field(default=None, alias="IMAGE_WORKSPACE_ID")
     image_poll_interval_seconds: int = Field(default=5, alias="IMAGE_POLL_INTERVAL_SECONDS")
     image_poll_max_attempts: int = Field(default=24, alias="IMAGE_POLL_MAX_ATTEMPTS")
-    video_provider: str | None = Field(default=None, alias="VIDEO_PROVIDER")
-    video_base_url: str | None = Field(default=None, alias="VIDEO_BASE_URL")
+    video_provider: str | None = Field(default="jimeng", alias="VIDEO_PROVIDER")
+    video_base_url: str | None = Field(default="https://visual.volcengineapi.com", alias="VIDEO_BASE_URL")
     video_api_key: str | None = Field(default=None, alias="VIDEO_API_KEY")
-    video_model: str | None = Field(default=None, alias="VIDEO_MODEL")
+    video_model: str | None = Field(default="jimeng_t2v_v30", alias="VIDEO_MODEL")
     video_size: str = Field(default="1280*720", alias="VIDEO_SIZE")
-    video_duration: int = Field(default=2, alias="VIDEO_DURATION")
+    video_duration: int = Field(default=5, alias="VIDEO_DURATION")
     video_workspace_id: str | None = Field(default=None, alias="VIDEO_WORKSPACE_ID")
     video_poll_interval_seconds: int = Field(default=10, alias="VIDEO_POLL_INTERVAL_SECONDS")
     video_poll_max_attempts: int = Field(default=36, alias="VIDEO_POLL_MAX_ATTEMPTS")
 
-    #核心方法是读取本地的.env文件覆盖当前对象中的变量值 
-    # 推荐写成绝对路径的形式 指定固定的.env文件
-    model_config = SettingsConfigDict(env_file=API_DIR / ".env",env_file_encoding="utf-8",extra="ignore")
+    # 读取本地 .env 文件覆盖当前对象中的变量值
+    model_config = SettingsConfigDict(env_file=API_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
 
-    #特殊参数处理
-    #1. 处理跨域来源 => 把一个长字符串拆分为多个来源
+    # 把跨域来源的长字符串拆分为多个来源
     @property
     def cors_origins(self) -> list[str]:
         return [origin.strip().rstrip("/") for origin in self.api_cors_origins.split(",") if origin.strip()]
 
-    #2. 检查点数据库地址
+    # 检查点数据库地址
     @property
     def checkpoint_database_url(self) -> str:
         if self.agent_checkpoint_database_url:
             return self.agent_checkpoint_database_url
         return f"postgresql://{self.agent_checkpoint_user}:{self.agent_checkpoint_password}@{self.agent_checkpoint_host}:{self.agent_checkpoint_port}/{self.agent_checkpoint_database}"
 
-    #后置参数校验
+    # 后置参数校验
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
-        #1. 循环复查次数
         if self.agent_max_revisions < 0 or self.agent_max_revisions > 3:
             raise ValueError("AGENT_MAX_REVISIONS must be between 0 and 3")
 
-        #2. agent的最大token数
         if self.agent_max_total_tokens < 1000:
             raise ValueError("AGENT_MAX_TOTAL_TOKENS must be at least 1000")
 
-        #3. 生产环境下必须设置安全等级够高的密钥
         if self.app_env.lower() in {"production", "prod"}:
-            # 保证令牌密码的安全等级
             if _is_placeholder_or_weak(self.auth_secret_key, min_length=32):
                 raise ValueError("AUTH_SECRET_KEY must be set to a strong value in production")
-            # 获取配置文件的检查点账号密码
             checkpoint_password = self.agent_checkpoint_password
             if self.checkpoint_database_url:
                 try:
@@ -104,10 +96,7 @@ class Settings(BaseSettings):
         return self
 
 
-# 单例创建Settings  只有在第一次调用的时候会执行 后续的调用会直接使用第一次执行的结果
+# 单例创建 Settings，只有第一次调用时执行，后续直接使用第一次的结果
 @lru_cache
 def get_settings() -> Settings:
-    # print("hello")
     return Settings()
-
-
