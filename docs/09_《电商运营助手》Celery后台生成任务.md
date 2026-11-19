@@ -17,7 +17,7 @@
 | 已生成的视频脚本 | 类型为 `video_script`，含 `video_prompt` |
 | 本篇要提交的任务 | 主图任务 `main_image_asset`、视频任务 `video_asset` |
 
-## 一、后台任务与状态机
+## 一、生成任务与状态机
 
 > 本章先讲清为什么耗时生成必须任务化，以及状态与事件如何分工，后面几章再逐个实现代码。
 
@@ -734,7 +734,6 @@ def dispatch_generation_job(job_id: int, background_tasks: object | None = None)
     if settings.task_queue_backend == "celery":
         # 耗时生成交给独立 Worker，避免阻塞 Web 进程。
         from app.worker.tasks import run_generation_job_task
-
         run_generation_job_task.delay(job_id)
         return
 
@@ -1881,7 +1880,9 @@ uv run celery -A app.worker.celery_app:celery_app worker --loglevel=info --pool=
 
 ## 七、到期任务调度器实现
 
-> `retry_scheduled` 只表示已经把重试时间写进了数据库。还需要有进程不断检查这张表，任务才能在到期后再次执行。
+> `retry_scheduled` 只表示已经把重试时间写进了数据库，因为设置了重试执行时间，如果执行时间未到，重试之后调用`run_generation_job`的时候，任务不会被执行；这个pending状态的任务即时到了执行时间（到期）也不会被执行。
+>
+> 因此，需要有进程不断检查这张表，任务才能在到期后再次执行。
 
 ### 7.1 增量接入步骤
 

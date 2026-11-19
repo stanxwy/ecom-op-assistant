@@ -578,7 +578,7 @@ class AgentWorkflowState(TypedDict, total=False):
 
 ### 4.1 成员清单
 
-动手之前先看清楚 `definitions.py` 要提供哪些成员，下表按它们在文件中的出现顺序排列。
+ `definitions.py` 提供的成员：
 
 <table>
 <colgroup><col style="width:30%"><col style="width:16%"><col style="width:54%"></colgroup>
