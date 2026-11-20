@@ -605,8 +605,6 @@ class AgentWorkflowState(TypedDict, total=False):
 
 文件路径：`api/app/agents/definitions.py`——在 `api/app/agents/` 目录下新建该文件，与 `contracts.py` 同级。
 
-下面每一步只给出这一步新增的内容，按顺序从 4.2.1 追加到 4.2.3，`definitions.py` 就与 4.3 的完整代码一致。
-
 #### 4.2.1 定义工作流标识与环节名称
 
 先给工作流与版本取名字，再逐个声明环节。这里用 `Final` 标注——它们是不可变的标识符，运行时被修改就说明代码出了问题。
@@ -663,7 +661,13 @@ VERSION_MANIFEST: Final = {
 }
 ```
 
-三个工具名值得记一下：`product_context.read` 读经营数据，`model.complete` 发起一次文本生成，`agent_output.persist` 把最终结果写库。它们的名字本身就说明了作用域——模型既不能绕过第一个自己去读库，也不能拿到第三个来写库。
+三个工具名值得记一下：
+
+- `product_context.read` 读经营数据
+- `model.complete` 发起一次文本生成
+- `agent_output.persist` 把最终结果写库
+
+它们的名字本身就说明了作用域——模型既不能绕过第一个自己去读库，也不能拿到第三个来写库。
 
 #### 4.2.3 定义策略异常与权限校验函数
 
@@ -683,11 +687,11 @@ def require_tool_permission(agent_name: str, tool_name: str) -> None:
         raise AgentPolicyError(f"Agent {agent_name} is not allowed to use tool {tool_name}")
 ```
 
-到这里文件已经完整，`definitions.py` 拼出来的内容与 4.3 的完整代码逐行一致。注意 `get(agent_name, frozenset())` 这个默认值的设计：**未知环节拿到的是空集合，而不是 `None` 或放行**。因此「环节名写错」和「环节没有权限」最终导向同一个结果——抛错。宁可拒绝一次本该允许的错误写法，也不能让一个拼错的名字悄悄通过。
+注意 `get(agent_name, frozenset())` 这个默认值的设计：**未知环节拿到的是空集合，而不是 `None` 或放行**。因此「环节名写错」和「环节没有权限」最终导向同一个结果——抛错。宁可拒绝一次本该允许的错误写法，也不能让一个拼错的名字悄悄通过。
 
 ### 4.3 完整代码
 
-下面是 4.2 的三个步骤全部追加完成后 `definitions.py` 应有的完整内容，用于核对最终结果。
+ `definitions.py` 的完整内容：
 
 ```python
 from typing import Final
@@ -786,11 +790,11 @@ from app.agents.definitions import AgentPolicyError, require_tool_permission
 __all__ = ["AgentPolicyError", "require_tool_permission"]
 ```
 
-到这里文件已经完整。
+到这里文件已经完整
 
 ### 5.2 为什么用一次转发
 
-这个文件看起来可以省略，直接让人们从 `definitions.py` 导入即可。保留它的理由是三条。
+这个文件看起来可以省略，直接让人们从 `definitions.py` 导入即可。保留它的理由是三条：
 
 | 理由 | 说明 |
 |---|---|
@@ -798,13 +802,9 @@ __all__ = ["AgentPolicyError", "require_tool_permission"]
 | 统一的异常类型 | 全工程只存在一种策略异常，捕获逻辑不会被分成两套 |
 | 后续扩展的落点 | 平台级风险判定加入后仍从这同一个入口出去，调用方不需要改导入路径 |
 
-注意这里的措辞是「复用」而不是「复制」。`policy.py` 没有重新实现一遍白名单，也没有复制一份异常类——它导入已有的实现再导出，因此两边使用的是**同一个类**，用 `except AgentPolicyError` 一定能捕获到。自己重定义一个同名异常会让这个保证失效。
+### 5.3 policy.py内容说明
 
-### 5.3 关于工程现状的一点说明
-
-本工程的 `policy.py` 已经不止这段内容——它后来加入了平台级的风险决策（按工作区角色、工具风险级别给出「允许 / 需要审批 / 拒绝」的判断），并且依赖了尚未出现的注册表与枚举。
-
-因此动手时请注意：**如果这个文件在工程里已经存在并且有内容，不要把上面这段内容整文件覆盖上去**。按本章给出的内容进行增量补齐即可；已经存在的内容属于后续章节的范围，会在那里讲到。判断方法很简单——看导入语句里有没有来自 `app.agents.registry` 的名字，有就说明它已经成长过，保持原样。
+这里是显式重新导出，不是重复实现。两个模块使用同一个异常类，调用者可以统一捕获。后续会在这个文件中**增加平台风险决策**。
 
 ## 六、脱敏与模型预算
 
