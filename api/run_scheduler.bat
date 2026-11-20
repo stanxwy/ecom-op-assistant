@@ -1,0 +1,1 @@
+call uv run python -m app.worker.generation_scheduler
