@@ -20,7 +20,6 @@ class AgentLeaseLostError(RuntimeError):
 
 
 def create_lease_owner(prefix: str, run_id: int) -> str:
-    """创建租约owner；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
     return f"{prefix}:{run_id}:{uuid4()}"
 
 
@@ -31,8 +30,6 @@ def require_active_lease(
     lease_owner: str | None,
     for_update: bool = False,
 ) -> AgentRun:
-    """校验并获取有效租约；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     statement = select(AgentRun).where(AgentRun.id == run_id)
     if for_update:
         statement = statement.with_for_update().execution_options(populate_existing=True)
@@ -52,20 +49,20 @@ def require_active_lease(
 
 
 def renew_active_lease(db: Session, *, run: AgentRun) -> None:
-    """renew有效租约；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
     run.lease_expires_at = datetime.now(UTC) + LEASE_DURATION
 
 
 @contextmanager
 def agent_lease_heartbeat(run_id: int, lease_owner: str) -> Generator[None, None, None]:
     # 长耗时模型或供应商调用期间独立续租；fencing token 防止旧 Worker 在回收后写回终态。
-    """Agent租约心跳续租；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     stopped = Event()
 
     def heartbeat() -> None:
-        """心跳续租；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+        """
+        阻塞当前线程最多 60 秒，
+        期间如果 stopped.set() 被调用，立即返回 True；
+        如果 60 秒到了还没 set，返回 False
+        """
         while not stopped.wait(HEARTBEAT_INTERVAL_SECONDS):
             now = datetime.now(UTC)
             try:
@@ -98,7 +95,6 @@ def agent_lease_heartbeat(run_id: int, lease_owner: str) -> Generator[None, None
 
 
 def _is_due(value: datetime, now: datetime) -> bool:
-    """判断到期；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
     if value.tzinfo is None:
         return value <= now.replace(tzinfo=None)
     return value <= now

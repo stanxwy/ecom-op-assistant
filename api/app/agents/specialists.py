@@ -51,7 +51,6 @@ def default_completion_client(
     temperature: float,
 ) -> ModelCallResult:
     """默认模型补全client，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     parsed, raw_response = create_json_chat_completion(
         messages,
         max_tokens=max_tokens,
@@ -83,7 +82,6 @@ class DiagnosisAgent:
         revision_feedback: list[dict[str, Any]] | None = None,
     ) -> SpecialistResult:
         """执行，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         try:
             result = self.completion_client(
                 agent_name="diagnosis_agent",
@@ -121,7 +119,6 @@ class CreativeStrategyAgent:
         revision_feedback: list[dict[str, Any]] | None = None,
     ) -> SpecialistResult:
         """执行，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         try:
             result = self.completion_client(
                 agent_name="creative_strategy_agent",
@@ -160,7 +157,6 @@ class QualityReviewAgent:
         creative_plans: list[CreativePlanDraft],
     ) -> QualityReport:
         """执行，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         issues: list[QualityIssue] = []
         if len(diagnosis.recommendations) < 2:
             issues.append(
@@ -237,7 +233,6 @@ def _diagnosis_messages(
     revision_feedback: list[dict[str, Any]],
 ) -> list[dict[str, str]]:
     """商品诊断消息，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     return [
         {
             "role": "system",
@@ -265,7 +260,6 @@ def _creative_messages(
     revision_feedback: list[dict[str, Any]],
 ) -> list[dict[str, str]]:
     """创意消息，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     return [
         {
             "role": "system",
@@ -290,7 +284,6 @@ def _creative_messages(
 
 def _rule_based_diagnosis(context: ProductContext, *, fallback_reason: str) -> DiagnosisDraft:
     """rulebased商品诊断，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     competitor_prices = [_decimal(item.price) for item in context.competitors]
     competitor_prices = [price for price in competitor_prices if price is not None]
     product_price = _decimal(context.price)
@@ -340,7 +333,6 @@ def _rule_based_creative_plans(
     fallback_reason: str,
 ) -> list[CreativePlanDraft]:
     """rulebased创意plans，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     focus_points = list(context.selling_points[:3])
     while len(focus_points) < 3:
         focus_points.append(["场景价值", "差异对比", "可信证明"][len(focus_points)])
@@ -372,7 +364,6 @@ def _rule_based_creative_plans(
 
 def _decimal(value: str | None) -> Decimal | None:
     """小数，把领域输入转换为结构化候选结果，并保留规则兜底和模型用量。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if value is None:
         return None
     try:

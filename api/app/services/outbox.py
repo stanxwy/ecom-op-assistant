@@ -49,7 +49,7 @@ def kick_outbox_dispatcher() -> None:
     """kickOutboxdispatcher；集中执行业务校验、状态变更与持久化，并返回可验证结果。"""
     from app.worker.tasks import dispatch_outbox_events_task
     dispatch_outbox_events_task.apply_async(
-        queue=get_settings().celery_maintenance_queue)
+        queue=get_settings().celery_maintenance_queue) # maintenance
 
 
 def _publish_event(event: OutboxEvent) -> None:
@@ -60,5 +60,5 @@ def _publish_event(event: OutboxEvent) -> None:
 
     run_registered_agent_workflow_task.apply_async(
         args=[event.payload["run_id"], event.payload.get("resume_payload")],
-        queue=get_settings().celery_agent_workflow_queue,
+        queue=get_settings().celery_agent_workflow_queue, # agent.work_flow
     )

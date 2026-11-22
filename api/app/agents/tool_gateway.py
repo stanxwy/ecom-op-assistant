@@ -5,7 +5,7 @@ from typing import Any, Callable
 from sqlalchemy import select
 
 from app.agents.harness import redact_snapshot
-from app.agents.policy import AgentPolicyError, authorize_tool
+from app.agents.policy import AgentPolicyError, authorize_tool, PolicyDecision
 from app.db.session import SessionLocal
 from app.models import (
     AgentRunOperation,
@@ -60,35 +60,45 @@ class ToolGateway:
         input_payload: dict[str, Any],
     ) -> dict[str, Any] | list[dict[str, Any]]:
         """执行，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         operation_key = f"tool:{agent_key}:{tool_key}"
         with SessionLocal() as db:
+            # 1) 验证租约并加行锁
             run = require_active_lease(
                 db,
                 run_id=self.context.run_id,
                 lease_owner=self.context.lease_owner,
                 for_update=True,
             )
+
+            # 2) 确认运行属于当前工作区
             if run.workspace_id != self.context.workspace_id:
                 raise AgentPolicyError("Agent run is outside current Workspace")
+
+            # 3) 取调用者的角色做策略决策
             current_role = self._current_workspace_role(db)
-            decision = authorize_tool(
+
+            # 4) 策略决策
+            decision: PolicyDecision = authorize_tool(
                 agent_key=agent_key,
                 tool_key=tool_key,
                 workspace_role=current_role,
             )
+            # 看是否需要审批
             if not decision.allowed:
                 raise AgentPolicyError(decision.reason)
             if decision.requires_approval:
                 raise ToolApprovalRequired(
                     f"Tool {tool_key} requires {decision.risk_level.value} approval"
                 )
+
+            # 5) 查幂等记录
             operation = db.scalar(
                 select(AgentRunOperation).where(
                     AgentRunOperation.run_id == self.context.run_id,
                     AgentRunOperation.operation_key == operation_key,
                 )
             )
+            # 5.1) 已完成的记录直接返回上次结果，不再执行
             if operation is not None and operation.status == "completed":
                 return operation.result.get("value", operation.result)
             if operation is None:
@@ -101,9 +111,12 @@ class ToolGateway:
                 db.add(operation)
                 db.flush()
             try:
+                # 6) 执行并把脱敏结果写回操作表
                 result = self._execute_tool(db, tool_key=tool_key, input_payload=input_payload)
             except Exception as exc:
+                # 5.2) 执行失败时先回滚业务会话
                 db.rollback()
+                # 再另开会话记录失败，因为回滚之后原会话里的对象已经不可用
                 self._record_operation_failure(operation_key, exc)
                 raise
             operation.status = "completed"
@@ -114,8 +127,6 @@ class ToolGateway:
             return result
 
     def _record_operation_failure(self, operation_key: str, error: Exception) -> None:
-        """记录操作failure，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         with SessionLocal() as db:
             operation = db.scalar(
                 select(AgentRunOperation).where(
@@ -136,8 +147,6 @@ class ToolGateway:
             db.commit()
 
     def _current_workspace_role(self, db) -> UserRole:
-        """当前Workspace角色，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         membership = db.scalar(
             select(WorkspaceMembership)
             .join(Workspace, Workspace.id == WorkspaceMembership.workspace_id)
@@ -157,8 +166,6 @@ class ToolGateway:
         return membership.role
 
     def _execute_tool(self, db, *, tool_key: str, input_payload: dict[str, Any]):
-        """执行工具，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         handlers: dict[str, Callable[[], Any]] = {
             "diagnosis.draft": lambda: generate_product_diagnosis(
                 self._product(db, input_payload["product_id"])
@@ -206,8 +213,6 @@ class ToolGateway:
         return store
 
     def _creative_plans(self, db, *, product_id: int) -> dict[str, Any]:
-        """创意plans，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         product = self._product(db, product_id)
         diagnosis = db.scalar(
             select(ProductDiagnosis)
@@ -227,8 +232,6 @@ class ToolGateway:
         product_id: int | None,
         store_id: int | None,
     ) -> list[dict[str, Any]]:
-        """执行竞品monitors，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         statement = select(CompetitorMonitor).join(
             Product,
             Product.id == CompetitorMonitor.product_id,
@@ -258,7 +261,6 @@ class ToolGateway:
         ]
 
     def _inventory_advice(self, db, *, store_id: int) -> dict[str, Any]:
-        """库存建议，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
         store = self._store(db, store_id)
         rows = self._inventory_rows(db, store_id=store.id)
         return generate_inventory_advice(store, rows)

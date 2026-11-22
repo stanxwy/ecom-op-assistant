@@ -33,5 +33,6 @@ def authorize_tool(
         return PolicyDecision(False, False, tool.risk_level, "Viewer 只能执行只读分析")
     if tool.owner_only and workspace_role != UserRole.OWNER:
         return PolicyDecision(False, False, tool.risk_level, "该高风险动作仅 Workspace Owner 可执行")
+    
     requires_approval = tool.risk_level in {AgentRiskLevel.R2, AgentRiskLevel.R3}
     return PolicyDecision(True, requires_approval, tool.risk_level, "策略校验通过")

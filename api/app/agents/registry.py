@@ -54,13 +54,21 @@ class WorkflowDefinition:
 
 
 TOOL_REGISTRY: Final[dict[str, ToolDefinition]] = {
-    "product.read": ToolDefinition("product.read", AgentRiskLevel.R0, "读取商品与经营上下文"),
-    "store.read": ToolDefinition("store.read", AgentRiskLevel.R0, "读取店铺组合与经营上下文"),
-    "competitor.read": ToolDefinition("competitor.read", AgentRiskLevel.R0, "读取竞品与监控快照"),
+    "product.read": ToolDefinition(
+        "product.read", AgentRiskLevel.R0, "读取商品与经营上下文"
+    ),
+    "store.read": ToolDefinition(
+        "store.read", AgentRiskLevel.R0, "读取店铺组合与经营上下文"
+    ),
+    "competitor.read": ToolDefinition(
+        "competitor.read", AgentRiskLevel.R0, "读取竞品与监控快照"
+    ),
     "competitor.monitor.run": ToolDefinition(
         "competitor.monitor.run", AgentRiskLevel.R1, "生成竞品监控快照"
     ),
-    "diagnosis.draft": ToolDefinition("diagnosis.draft", AgentRiskLevel.R1, "生成商品诊断草稿"),
+    "diagnosis.draft": ToolDefinition(
+        "diagnosis.draft", AgentRiskLevel.R1, "生成商品诊断草稿"
+    ),
     "creative.plan.draft": ToolDefinition(
         "creative.plan.draft", AgentRiskLevel.R1, "生成可编辑创意方案"
     ),
@@ -82,7 +90,9 @@ TOOL_REGISTRY: Final[dict[str, ToolDefinition]] = {
     "performance.review.draft": ToolDefinition(
         "performance.review.draft", AgentRiskLevel.R1, "生成周期经营复盘草稿"
     ),
-    "inventory.read": ToolDefinition("inventory.read", AgentRiskLevel.R0, "读取 SKU 与库存状态"),
+    "inventory.read": ToolDefinition(
+        "inventory.read", AgentRiskLevel.R0, "读取 SKU 与库存状态"
+    ),
     "inventory.advice.draft": ToolDefinition(
         "inventory.advice.draft", AgentRiskLevel.R1, "生成库存建议草稿"
     ),
@@ -133,9 +143,7 @@ AGENT_REGISTRY: Final[dict[str, AgentDefinition]] = {
         GROWTH_EXPERIMENT_AGENT,
         "1.0.0",
         "推广链接、投放建议和实验假设",
-        frozenset(
-            {"product.read", "promotion.link.draft", "ad.recommendation.draft", "ad.experiment.create"}
-        ),
+        frozenset({"product.read", "promotion.link.draft", "ad.recommendation.draft", "ad.experiment.create"}),
     ),
     PERFORMANCE_REVIEW_AGENT: AgentDefinition(
         PERFORMANCE_REVIEW_AGENT,
