@@ -1,0 +1,1 @@
+uv run celery -A app.worker.celery_app:celery_app beat --loglevel=info

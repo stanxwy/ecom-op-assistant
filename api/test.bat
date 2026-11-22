@@ -1,1 +1,2 @@
+call uv sync --extra dev --index-url https://pypi.tuna.tsinghua.edu.cn/simple
 call uv run python -m pytest tests/test_health.py tests/test_auth.py tests/test_bootstrap.py tests/test_users.py tests/test_permissions.py -q

@@ -1,1 +1,0 @@
-call uv run celery -A app.worker.celery_app:celery_app worker --loglevel=info --pool=solo -Q generation
