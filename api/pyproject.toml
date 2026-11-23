@@ -11,6 +11,7 @@ dependencies = [
   "httpx",
   "langgraph",
   "langgraph-checkpoint-postgres",
+  "loguru>=0.8.0",
   "opentelemetry-api",
   "opentelemetry-exporter-otlp-proto-http",
   "opentelemetry-sdk",

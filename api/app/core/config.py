@@ -17,6 +17,14 @@ class Settings(BaseSettings):
 
     app_name: str = "Ecommerce Operation Assistant API"
     app_env: str = Field(default="development", alias="APP_ENV")
+    logging_file: bool = Field(default=True, alias="LOGGING_FILE")
+    logging_file_level: str = Field(default="DEBUG", alias="LOGGING_FILE_LEVEL")
+    logging_file_path: str = Field(default="logs", alias="LOGGING_FILE_PATH")
+    logging_file_rotation: str = Field(default="10 MB", alias="LOGGING_FILE_ROTATION")
+    logging_file_retention: str = Field(default="7 days", alias="LOGGING_FILE_RETENTION")
+    logging_console: bool = Field(default=True, alias="LOGGING_CONSOLE")
+    logging_console_level: str = Field(default="DEBUG", alias="LOGGING_CONSOLE_LEVEL")
+    
     database_url: str = Field(..., alias="DATABASE_URL")
     api_cors_origins: str = Field(default="http://localhost:3000,http://127.0.0.1:3000", alias="API_CORS_ORIGINS")
     redis_url: str = Field(default="redis://127.0.0.1:6379/0", alias="REDIS_URL")
