@@ -1,4 +1,4 @@
-# 12 《电商运营助手》Agent 任务记录与可靠投递
+# 12 《电商运营助手》Agent 任务记录
 
 > 约束建好之后，剩下的问题是「一次运行到底留下了什么」。用户提的是运营目标，程序真正执行的是某一次运行，而「需要执行」这件事本身还得先落成一条消息。这三样东西如果分开写库，就会出现两种半套记录：运行时被告知了一个还没提交的目标，或者目标已经建好、消息却丢了。
 >
@@ -297,9 +297,9 @@ TOOL_REGISTRY: Final[dict[str, ToolDefinition]] = {
 
 登记一条工具只是声明「有这个能力」，并不等于已经有可用的适配实现。这个差别很重要，后面还会再提一次。
 
-#### 3.2.4 登记九个角色与工具白名单
+#### 3.2.4 登记九个Agent与工具白名单
 
-在 `registry.py` 末尾留出两个空行，追加下面这段：
+在 `registry.py` 追加下面这段：
 
 ```python
 AGENT_REGISTRY: Final[dict[str, AgentDefinition]] = {
@@ -894,8 +894,6 @@ def authorize_tool(
     tool_key: str,
     workspace_role: UserRole,
 ) -> PolicyDecision:
-    """授权校验工具，依据 Agent 白名单、Workspace 角色与 R0–R3 风险返回确定性决策。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     agent = AGENT_REGISTRY.get(agent_key)
     tool = TOOL_REGISTRY.get(tool_key)
     if agent is None:
@@ -1046,7 +1044,6 @@ from app.agents.contracts import AgentDraftOutput, ReviewResumePayload
 <tr><td><code>AgentMemoryRead</code></td><td>响应</td><td>记忆详情，含状态与撤销时间</td></tr>
 </tbody>
 </table>
-
 **图 5-1：十七个模型的分组与方向**
 
 ![图 5-1：十七个模型的分组与方向](imgs/12_图5-1_十七个模型的分组与方向.svg)
@@ -1327,7 +1324,9 @@ class AgentMemoryRead(BaseModel):
 
 > 到这里才有真正写库的动作。这个模块是本篇的核心：它负责把一次用户请求拆成「一条任务、一条运行、一条待投递消息」，并保证三样东西在同一个事务里出现或消失。它也承担取消、审批决定与记忆维护，但那些都是状态写入，没有一处调用模型。
 
-在 `api/app/services/` 目录下新建 `agent_tasks.py`。先看清 6.1 的成员清单，再按 6.2 的八步依次追加，最后用 6.3 的完整代码核对。
+### 6.0 任务创建的两个入口
+
+![image-20261121135218279](imgs/image-20261121135218279.png)
 
 ### 6.1 文件成员清单
 
@@ -1362,11 +1361,13 @@ class AgentMemoryRead(BaseModel):
 
 ### 6.2 增量接入步骤
 
+在 `api/app/services/` 目录下新建 `agent_tasks.py`。
+
 文件路径：`api/app/services/agent_tasks.py`——在 `api/app/services/` 目录下新建该文件，与同目录下的其它服务模块同级。
 
 下面每一步只给出这一步新增的内容，按顺序从 6.2.1 追加到 6.2.8，`agent_tasks.py` 就与 6.3 的完整代码一致。
 
-#### 6.2.1 导入依赖、活跃状态集合与三类异常
+#### 6.2.1 导入依赖
 
 新建文件，写入以下内容：
 
@@ -1403,14 +1404,27 @@ from app.models import (
 from app.schemas import AgentMemoryCreate, AgentTaskCreate
 
 
+
+```
+
+#### 6.2.2 定义AgentRun活跃状态集合
+
+`ACTIVE_RUN_STATUSES` 是本篇反复用到的一个集合，它回答「哪些状态还算没结束」。
+
+```python
 ACTIVE_RUN_STATUSES = {
     AgentRunStatus.QUEUED,
     AgentRunStatus.RUNNING,
     AgentRunStatus.AWAITING_REVIEW,
     AgentRunStatus.RESUME_QUEUED,
 }
+```
 
+#### 6.2.3 定义三类异常
 
+三个异常类继承了同一条链：审批过期是状态错误的一种，所以只捕获 `AgentTaskStateError` 也能兜住它；冲突错误是单独一支，表示资源占用到了上限。
+
+```python
 class AgentTaskConflictError(RuntimeError):
     pass
 
@@ -1423,11 +1437,11 @@ class AgentApprovalExpiredError(AgentTaskStateError):
     pass
 ```
 
-`ACTIVE_RUN_STATUSES` 是本篇反复用到的一个集合，它回答「哪些状态还算没结束」。三个异常类继承了同一条链：审批过期是状态错误的一种，所以只捕获 `AgentTaskStateError` 也能兜住它；冲突错误是单独一支，表示资源占用到了上限。
+#### 6.2.4 任务创建主入口 create_agent_task
 
-#### 6.2.2 实现任务创建主入口
+创建任务的入口函数：先做六件前置检查，再按顺序建三条记录。它**不提交事务**，把提交与否留给调用方决定——这样调用方可以在校验全部通过之后才落库，失败时也只回滚，不留半套记录。
 
-在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
+在 `agent_tasks.py` 追加下面这段：
 
 ```python
 def create_agent_task(
@@ -1437,9 +1451,7 @@ def create_agent_task(
     requested_by: User,
     payload: AgentTaskCreate,
 ) -> tuple[AgentTask, AgentRun, OutboxEvent]:
-    """创建Agent任务；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
-    # 1.获取工作流
+    # 1 解析工作流
     workflow = _resolve_workflow(db, workspace_id=workspace_id, payload=payload)
     # 2.读取设置
     settings = get_settings()
@@ -1506,18 +1518,16 @@ def create_agent_task(
     return task, run, event
 ```
 
-这是本篇最长的函数，但结构很直：先做六件前置检查，再按顺序建三条记录。它**不提交事务**，把提交与否留给调用方决定——这样调用方可以在校验全部通过之后才落库，失败时也只回滚，不留半套记录。
+
 
 注意第三步把 `context_scope` 先脱敏再用于校验与保存：脱敏后的内容才是被留存的，原始输入不进数据库。
 
-#### 6.2.3 实现取消任务
+#### 6.2.5 取消任务 cancel_agent_task
 
 在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
 
 ```python
 def cancel_agent_task(db: Session, *, task: AgentTask) -> None:
-    """取消Agent任务；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if task.status in {AgentTaskStatus.COMPLETED, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED}:
         raise AgentTaskStateError("Agent task is already terminal")
     now = datetime.now(UTC)
@@ -1553,7 +1563,7 @@ def cancel_agent_task(db: Session, *, task: AgentTask) -> None:
 
 取消是分情况处理的，因为正在运行的实例不能被直接改状态——它正被另一个进程持有，只能给它一个标记，由它自己检查后停下来。
 
-#### 6.2.4 实现审批决定
+#### 6.2.6 审批决定 decide_agent_approval
 
 在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
 
@@ -1646,7 +1656,7 @@ def decide_agent_approval(
 
 这一段是本篇最容易看漏的地方：它有四条异常出口和两条正常出口。拒绝时返回 `None`（不产生消息），通过时返回一条新的消息记录。所有前置检查都通过之后，才允许修改状态。
 
-#### 6.2.5 实现记忆写入与撤销
+#### 6.2.7 记忆写入 create_agent_memory
 
 在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
 
@@ -1694,7 +1704,15 @@ def create_agent_memory(
     db.flush()
     return memory
 
+```
 
+记忆是跨任务保留的长期信息，所以入库前要做两层校验（`_validate_memory_scope` 与 `_validate_memory_source` 在下一步给出），内容与来源引用同样走脱敏。
+
+#### 6.2.8 撤销记忆 revoke_agent_memory
+
+撤销只是把状态改成已撤销，不删除记录。
+
+```python
 def revoke_agent_memory(memory: AgentMemory) -> None:
     """撤销Agent记忆；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
     if memory.status != AgentMemoryStatus.ACTIVE:
@@ -1703,11 +1721,13 @@ def revoke_agent_memory(memory: AgentMemory) -> None:
     memory.revoked_at = datetime.now(UTC)
 ```
 
-记忆是跨任务保留的长期信息，所以入库前要做两层校验（`_validate_memory_scope` 与 `_validate_memory_source` 在下一步给出），内容与来源引用同样走脱敏。撤销只是把状态改成已撤销，不删除记录。
 
-#### 6.2.6 实现工作流解析与上下文校验
 
-在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
+#### 6.2.9 解析工作流  _resolve_workflow
+
+> 工作流解析与上下文校验
+
+`_resolve_workflow()` 决定到底走哪条业务线：给了键就查表，没给就用意图路由；查到之后还要确认当前工作区允许使用。
 
 ```python
 def _resolve_workflow(
@@ -1729,8 +1749,15 @@ def _resolve_workflow(
     if workspace is None or not is_workflow_enabled(workspace.settings, workflow.key):
         raise AgentTaskStateError(f"Workflow is disabled for current Workspace: {workflow.key}")
     return workflow
+```
 
 
+
+#### 6.2.10 校验上下文作用域 _validate_context_scope
+
+`_validate_context_scope()` 是最重要的数据边界检查——必填字段至少给一个、商品与店铺必须属于当前工作区、商品必须属于所选店铺。
+
+```python
 def _validate_context_scope(
     db: Session,
     *,
@@ -1739,7 +1766,6 @@ def _validate_context_scope(
     context: dict[str, Any],
 ) -> None:
     """校验上下文作用域；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if not any(context.get(key) is not None for key in workflow.required_context_any):
         joined = ", ".join(workflow.required_context_any)
         raise AgentTaskStateError(f"Workflow requires one context field: {joined}")
@@ -1757,11 +1783,16 @@ def _validate_context_scope(
             raise AgentTaskStateError("Store does not belong to current Workspace")
     if product is not None and store is not None and product.store_id != store.id:
         raise AgentTaskStateError("Product does not belong to selected Store")
+```
 
+
+
+#### 6.2.11 校验会话 _validate_conversation
+
+```python
 
 def _validate_conversation(db: Session, *, workspace_id: int, conversation_id: int | None) -> None:
-    """校验会话；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    """校验会话"""
     if conversation_id is None:
         return
     conversation = db.get(AgentConversation, conversation_id)
@@ -1769,11 +1800,9 @@ def _validate_conversation(db: Session, *, workspace_id: int, conversation_id: i
         raise AgentTaskStateError("Conversation does not belong to current Workspace")
 ```
 
-`_resolve_workflow()` 决定到底走哪条业务线：给了键就查表，没给就用意图路由；查到之后还要确认当前工作区允许使用。`_validate_context_scope()` 是本篇最重要的数据边界检查——必填字段至少给一个、商品与店铺必须属于当前工作区、商品必须属于所选店铺。
 
-#### 6.2.7 实现记忆校验与并发上限
 
-在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
+#### 6.2.12 校验记忆作用域 _validate_memory_scope
 
 ```python
 def _validate_memory_scope(
@@ -1784,8 +1813,7 @@ def _validate_memory_scope(
     scope_id: str | None,
     user_id: int | None = None,
 ) -> None:
-    """校验记忆作用域；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    """校验记忆作用域"""
     if scope_type == "workspace":
         if scope_id not in {None, str(workspace_id)}:
             raise AgentTaskStateError("Workspace memory scope does not match current Workspace")
@@ -1805,6 +1833,13 @@ def _validate_memory_scope(
             raise AgentTaskStateError("User memory can only target the current user")
 
 
+```
+
+
+
+#### 6.2.13 校验记忆source _validate_memory_source
+
+```python
 def _validate_memory_source(
     db: Session,
     *,
@@ -1812,8 +1847,7 @@ def _validate_memory_source(
     source_type: str,
     source_reference: dict[str, Any],
 ) -> None:
-    """校验记忆source；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    """校验记忆source"""
     if source_type != "approved_task":
         return
     task_id = _optional_int(source_reference.get("task_id"))
@@ -1827,12 +1861,20 @@ def _validate_memory_source(
     ):
         raise AgentTaskStateError("Memory source task is not an approved completed task")
 
+```
 
+
+
+#### 6.2.14 任务并发上限校验 _enforce_workspace_concurrency
+
+`_enforce_workspace_concurrency()` 用行锁把「计数 + 新建运行」串行化，防止并发请求一起穿透上限。它的超限错误是 `AgentTaskConflictError`。
+
+```python
 def _enforce_workspace_concurrency(db: Session, *, workspace_id: int) -> None:
     # 锁定 Workspace 行，把“计数 + 新建 Run”串行化，防止并发请求穿透十任务上限。
-    """强制检查Workspaceconcurrency；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
-    workspace = db.scalar(select(Workspace).where(Workspace.id == workspace_id).with_for_update())
+    workspace = db.scalar(
+        select(Workspace).where(Workspace.id == workspace_id).with_for_update()
+    )
     if workspace is None:
         raise AgentTaskStateError("Workspace does not exist")
     active_count = db.scalar(
@@ -1845,11 +1887,9 @@ def _enforce_workspace_concurrency(db: Session, *, workspace_id: int) -> None:
         raise AgentTaskConflictError("Workspace has reached the 10-run concurrency limit")
 ```
 
-`_enforce_workspace_concurrency()` 用行锁把「计数 + 新建运行」串行化，防止并发请求一起穿透上限。它的超限错误是 `AgentTaskConflictError`，与前面的状态错误不是一支。
+#### 6.2.15 实现待投递消息与两个工具函数
 
-#### 6.2.8 实现待投递消息与两个工具函数
-
-在 `agent_tasks.py` 末尾留出两个空行，追加下面这段：
+`_enqueue_run_event()` 的消息幂等键由运行编号与后缀拼成，后缀不同才代表不同阶段的消息。
 
 ```python
 def _enqueue_run_event(
@@ -1859,8 +1899,7 @@ def _enqueue_run_event(
     resume_payload: dict[str, Any] | None,
     suffix: str,
 ) -> OutboxEvent:
-    """enqueue执行事件；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    """enqueue执行事件"""
     event = OutboxEvent(
         workspace_id=run.workspace_id,
         aggregate_type="agent_run",
@@ -1878,8 +1917,7 @@ def _enqueue_run_event(
 
 
 def _optional_int(value: Any) -> int | None:
-    """可选int；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    """可选int"""
     if value is None or value == "":
         return None
     try:
@@ -1889,13 +1927,13 @@ def _optional_int(value: Any) -> int | None:
 
 
 def _is_due(value: datetime, now: datetime) -> bool:
-    """判断到期；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
+    """判断到期"""
     if value.tzinfo is None:
         return value <= now.replace(tzinfo=None)
     return value <= now
 ```
 
-最后一个片段给出本篇提到的三条记录里的最后一条。`_enqueue_run_event()` 的消息幂等键由运行编号与后缀拼成，后缀不同才代表不同阶段的消息。到这里文件已经完整，`agent_tasks.py` 拼出来的内容与 6.3 的完整代码逐行一致。
+
 
 ### 6.3 完整代码
 
