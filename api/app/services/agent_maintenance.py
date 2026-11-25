@@ -19,7 +19,6 @@ from app.models import (
 
 def maintain_agent_runtime() -> dict[str, int]:
     """维护Agentruntime；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     now = datetime.now(UTC)
     counters = {
         "timed_out": 0,
@@ -29,7 +28,7 @@ def maintain_agent_runtime() -> dict[str, int]:
         "memories_expired": 0,
     }
     with SessionLocal() as db:
-        running = db.scalars(
+        stale_runs = db.scalars(
             select(AgentRun)
             .where(
                 AgentRun.status == AgentRunStatus.RUNNING,
@@ -41,7 +40,7 @@ def maintain_agent_runtime() -> dict[str, int]:
             )
             .with_for_update(skip_locked=True)
         ).all()
-        for run in running:
+        for run in stale_runs:
             task = db.get(AgentTask, run.task_id) if run.task_id else None
             if run.cancel_requested_at is not None:
                 _finish_run(run, task, AgentRunStatus.CANCELLED, AgentTaskStatus.CANCELLED, now)
@@ -88,7 +87,7 @@ def maintain_agent_runtime() -> dict[str, int]:
                 )
             )
 
-        approvals = db.scalars(
+        expired_approvals = db.scalars(
             select(AgentApproval)
             .where(
                 AgentApproval.status == AgentApprovalStatus.PENDING,
@@ -97,7 +96,7 @@ def maintain_agent_runtime() -> dict[str, int]:
             )
             .with_for_update(skip_locked=True)
         ).all()
-        for approval in approvals:
+        for approval in expired_approvals:
             approval.status = AgentApprovalStatus.EXPIRED
             approval.decided_at = now
             approval.note = "审批超过有效期，未执行受控动作。"
@@ -139,7 +138,6 @@ def _finish_run(
     now: datetime,
 ) -> None:
     """结束执行；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     run.status = run_status
     run.finished_at = now
     run.lease_owner = None
@@ -151,7 +149,6 @@ def _finish_run(
 
 def _is_due(value: datetime | None, now: datetime) -> bool:
     """判断到期；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if value is None:
         return False
     if value.tzinfo is None:

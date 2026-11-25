@@ -1,11 +1,13 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Callable
+from typing import Any
 
 from sqlalchemy import select
 
 from app.agents.harness import redact_snapshot
-from app.agents.policy import AgentPolicyError, authorize_tool, PolicyDecision
+from app.agents.policy import AgentPolicyError, PolicyDecision, authorize_tool
+from app.core.log import logger
 from app.db.session import SessionLocal
 from app.models import (
     AgentRunOperation,
@@ -25,13 +27,13 @@ from app.models import (
 )
 from app.schemas import StoreInventoryRow
 from app.services.ad_recommendations import generate_ad_recommendation
-from app.services.creative_plans import generate_main_image_plans, generate_video_script_plans
+from app.services.agent_leases import require_active_lease
 from app.services.competitor_monitoring import run_competitor_monitor
+from app.services.creative_plans import generate_main_image_plans, generate_video_script_plans
 from app.services.diagnosis import generate_product_diagnosis
 from app.services.inventory_advice import generate_inventory_advice
 from app.services.promotion_links import build_promotion_link_payloads
 from app.services.review import generate_review
-from app.services.agent_leases import require_active_lease
 
 
 class ToolApprovalRequired(RuntimeError):
@@ -50,6 +52,8 @@ class ToolExecutionContext:
 class ToolGateway:
     def __init__(self, context: ToolExecutionContext) -> None:
         """初始化 ToolGateway 的依赖与运行状态，避免执行阶段临时拼装共享资源。"""
+        # 每次调用共用的参数通过构造器传入
+        # 每次调用独有的参数通过方法传入
         self.context = context
 
     def execute(
@@ -60,7 +64,10 @@ class ToolGateway:
         input_payload: dict[str, Any],
     ) -> dict[str, Any] | list[dict[str, Any]]:
         """执行，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
+
         operation_key = f"tool:{agent_key}:{tool_key}"
+        logger.info(f"工具{operation_key}执行开始")
+
         with SessionLocal() as db:
             # 1) 验证租约并加行锁
             run = require_active_lease(
@@ -83,6 +90,8 @@ class ToolGateway:
                 tool_key=tool_key,
                 workspace_role=current_role,
             )
+            logger.info(f"工具{operation_key}授权: {decision}")
+
             # 看是否需要审批
             if not decision.allowed:
                 raise AgentPolicyError(decision.reason)
@@ -100,6 +109,7 @@ class ToolGateway:
             )
             # 5.1) 已完成的记录直接返回上次结果，不再执行
             if operation is not None and operation.status == "completed":
+                logger.info(f"工具{operation_key}已经执行过, 返回上次幂等结果: {operation.result}")
                 return operation.result.get("value", operation.result)
             if operation is None:
                 operation = AgentRunOperation(
@@ -114,6 +124,7 @@ class ToolGateway:
                 # 6) 执行并把脱敏结果写回操作表
                 result = self._execute_tool(db, tool_key=tool_key, input_payload=input_payload)
             except Exception as exc:
+                logger.error(f"工具{operation_key}执行异常: {exc}", exc_info=True)
                 # 5.2) 执行失败时先回滚业务会话
                 db.rollback()
                 # 再另开会话记录失败，因为回滚之后原会话里的对象已经不可用
@@ -124,6 +135,7 @@ class ToolGateway:
             operation.error = None
             operation.completed_at = datetime.now(UTC)
             db.commit()
+            logger.info(f"工具{operation_key}执行结束: {result}")
             return result
 
     def _record_operation_failure(self, operation_key: str, error: Exception) -> None:
@@ -175,7 +187,7 @@ class ToolGateway:
                 product_id=input_payload.get("product_id"),
                 store_id=input_payload.get("store_id"),
             ),
-            "creative.plan.draft": lambda: self._creative_plans(
+            "creative.plan.draft": lambda: self._generate_creative_plans(
                 db,
                 product_id=input_payload["product_id"],
             ),
@@ -188,7 +200,7 @@ class ToolGateway:
             "performance.review.draft": lambda: generate_review(
                 self._product(db, input_payload["product_id"])
             ),
-            "inventory.advice.draft": lambda: self._inventory_advice(
+            "inventory.advice.draft": lambda: self._generate_inventory_advice(
                 db,
                 store_id=input_payload["store_id"],
             ),
@@ -212,7 +224,41 @@ class ToolGateway:
             raise AgentPolicyError("Store tool scope is outside current Workspace")
         return store
 
-    def _creative_plans(self, db, *, product_id: int) -> dict[str, Any]:
+    def _inventory_rows(self, db, *, store_id: int) -> list[StoreInventoryRow]:
+        statement = (
+            select(ProductSku, Product, InventoryItem)
+            .join(Product, ProductSku.product_id == Product.id)
+            .outerjoin(InventoryItem, InventoryItem.sku_id == ProductSku.id)
+            .where(
+                Product.store_id == store_id,
+                Product.workspace_id == self.context.workspace_id,
+            )
+            .order_by(Product.id.asc(), ProductSku.id.asc())
+        )
+        rows = []
+        for sku, product, item in db.execute(statement).all():
+            quantity = item.quantity if item else 0
+            locked = item.locked_quantity if item else 0
+            warning = item.warning_threshold if item else 0
+            available = quantity - locked
+            rows.append(
+                StoreInventoryRow(
+                    product_id=product.id,
+                    product_name=product.name,
+                    sku_id=sku.id,
+                    sku_code=sku.sku_code,
+                    sku_name=sku.name,
+                    quantity=quantity,
+                    locked_quantity=locked,
+                    available_quantity=available,
+                    warning_threshold=warning,
+                    is_low_stock=available <= warning,
+                    location=item.location if item else None,
+                )
+            )
+        return rows
+
+    def _generate_creative_plans(self, db, *, product_id: int) -> dict[str, Any]:
         product = self._product(db, product_id)
         diagnosis = db.scalar(
             select(ProductDiagnosis)
@@ -260,43 +306,7 @@ class ToolGateway:
             for snapshot in snapshots
         ]
 
-    def _inventory_advice(self, db, *, store_id: int) -> dict[str, Any]:
+    def _generate_inventory_advice(self, db, *, store_id: int) -> dict[str, Any]:
         store = self._store(db, store_id)
         rows = self._inventory_rows(db, store_id=store.id)
         return generate_inventory_advice(store, rows)
-
-    def _inventory_rows(self, db, *, store_id: int) -> list[StoreInventoryRow]:
-        """库存行，在工具执行前复核租户、角色、租约和幂等键，并记录操作结果。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
-        statement = (
-            select(ProductSku, Product, InventoryItem)
-            .join(Product, ProductSku.product_id == Product.id)
-            .outerjoin(InventoryItem, InventoryItem.sku_id == ProductSku.id)
-            .where(
-                Product.store_id == store_id,
-                Product.workspace_id == self.context.workspace_id,
-            )
-            .order_by(Product.id.asc(), ProductSku.id.asc())
-        )
-        rows = []
-        for sku, product, item in db.execute(statement).all():
-            quantity = item.quantity if item else 0
-            locked = item.locked_quantity if item else 0
-            warning = item.warning_threshold if item else 0
-            available = quantity - locked
-            rows.append(
-                StoreInventoryRow(
-                    product_id=product.id,
-                    product_name=product.name,
-                    sku_id=sku.id,
-                    sku_code=sku.sku_code,
-                    sku_name=sku.name,
-                    quantity=quantity,
-                    locked_quantity=locked,
-                    available_quantity=available,
-                    warning_threshold=warning,
-                    is_low_stock=available <= warning,
-                    location=item.location if item else None,
-                )
-            )
-        return rows

@@ -99,7 +99,6 @@ class ReviewResumePayload(StrictModel):
     @model_validator(mode="after")
     def validate_edited_output(self) -> "ReviewResumePayload":
         """校验编辑后输出，保证 Agent 输入、草稿和审批恢复载荷满足可序列化合同。"""
-        # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
         if self.decision == "edit_and_approve" and self.edited_output is None:
             raise ValueError("edit_and_approve requires edited_output")
         if self.decision != "edit_and_approve" and self.edited_output is not None:

@@ -3,7 +3,6 @@ from typing import Final
 
 from app.models import AgentRiskLevel
 
-
 COORDINATOR_AGENT: Final = "ecommerce_operations_agent"
 MARKET_INTELLIGENCE_AGENT: Final = "market_intelligence_agent"
 PRODUCT_STRATEGY_AGENT: Final = "product_strategy_agent"
@@ -253,7 +252,6 @@ def get_workflow(workflow_key: str) -> WorkflowDefinition:
 
 def route_intent(intent: str) -> WorkflowDefinition:
     """路由intent，依据结构化状态选择下一个已注册节点，避免隐式或无界跳转。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     normalized = intent.strip().lower()
     keyword_routes = (
         (("库存", "缺货", "补货", "盘点", "inventory"), "inventory_operations"),

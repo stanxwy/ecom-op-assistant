@@ -7,9 +7,9 @@ from uuid import uuid4
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
+from app.core.log import logger
 from app.db.session import SessionLocal
 from app.models import AgentRun, AgentRunStatus
-
 
 LEASE_DURATION = timedelta(minutes=5)
 HEARTBEAT_INTERVAL_SECONDS = 60
@@ -30,6 +30,9 @@ def require_active_lease(
     lease_owner: str | None,
     for_update: bool = False,
 ) -> AgentRun:
+    """
+    写操作前行锁
+    """
     statement = select(AgentRun).where(AgentRun.id == run_id)
     if for_update:
         statement = statement.with_for_update().execution_options(populate_existing=True)
@@ -63,7 +66,9 @@ def agent_lease_heartbeat(run_id: int, lease_owner: str) -> Generator[None, None
         期间如果 stopped.set() 被调用，立即返回 True；
         如果 60 秒到了还没 set，返回 False
         """
+        logger.info(f"开始心跳续约, run_id={run_id}, lease_owner={lease_owner}")
         while not stopped.wait(HEARTBEAT_INTERVAL_SECONDS):
+            logger.info(f"尝试租期续约, run_id={run_id}, lease_owner={lease_owner}")
             now = datetime.now(UTC)
             try:
                 with SessionLocal() as db:
@@ -80,9 +85,12 @@ def agent_lease_heartbeat(run_id: int, lease_owner: str) -> Generator[None, None
                     )
                     db.commit()
                     if result.rowcount != 1:
+                        logger.warning(f"租期续约失败, run_id={run_id}, lease_owner={lease_owner}")
                         return
-            except Exception:
+                    logger.info(f"租期续约成功, run_id={run_id}, lease_owner={lease_owner}")
+            except Exception as exc:
                 # 心跳失败不伪造成功；现有 lease 到期后由 maintenance 回收并用 fencing 阻止旧写入。
+                logger.warning(f"租期续约异常, run_id={run_id}: {exc}", exc_info=True)
                 continue
 
     thread = Thread(target=heartbeat, name=f"agent-lease-{run_id}", daemon=True)
@@ -90,6 +98,7 @@ def agent_lease_heartbeat(run_id: int, lease_owner: str) -> Generator[None, None
     try:
         yield
     finally:
+        logger.info(f"租期续约线程已停止, run_id={run_id}")
         stopped.set()
         thread.join(timeout=1)
 

@@ -19,6 +19,7 @@ from app.agents.registry import (
     get_workflow,
 )
 from app.agents.tool_gateway import ToolExecutionContext, ToolGateway
+from app.core.log import logger
 from app.db.session import SessionLocal
 from app.models import (
     AdExperiment,
@@ -71,13 +72,12 @@ def run_registered_agent_workflow(
     lease_owner: str | None = None,
 ) -> None:
     """执行已注册Agent工作流；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     lease_owner = lease_owner or create_lease_owner("registered-workflow", run_id)
     with SessionLocal() as db:
         workflow_key = db.scalar(select(AgentRun.workflow_key).where(AgentRun.id == run_id))
+
     if workflow_key == "product_diagnosis_optimization":
         from app.services.agent_runs import run_agent_workflow
-
         run_agent_workflow(run_id, resume_payload, lease_owner=lease_owner)
         return
 
@@ -119,7 +119,7 @@ def run_registered_agent_workflow(
     with agent_lease_heartbeat(run_id, lease_owner), open_postgres_checkpointer() as checkpointer:
         graph = build_platform_workflow_graph(workflow=workflow, checkpointer=checkpointer, deps=deps)
         if resume_payload is None:
-            graph.invoke(
+            first_run = graph.invoke(
                 {
                     "run_id": run_id,
                     "task_id": run_snapshot["task_id"],
@@ -128,9 +128,14 @@ def run_registered_agent_workflow(
                 },
                 config=config,
             )
+            logger.info(f"平台工作流首次运行完成, 输出为: {first_run}")
         else:
-            graph.invoke(Command(resume=resume_payload), config=config)
+            resume_run = graph.invoke(Command(resume=resume_payload), config=config)
+            logger.info(f"平台工作流恢复运行完成, 输出为: {resume_run}")
+
         state = graph.get_state(config)
+        logger.info(f"平台工作流当前状态: {state}")
+
         _sync_generic_state(
             run_id,
             state.values,
@@ -147,7 +152,8 @@ def mark_registered_workflow_error(
     lease_owner: str | None = None,
 ) -> bool:
     """标记已注册工作流错误；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    logger.info(f"基础图 {run_id} 任务错误 {error}，重试 {will_retry}")
+
     with SessionLocal() as db:
         run = db.get(AgentRun, run_id)
         if run is None or run.status in {
@@ -155,9 +161,13 @@ def mark_registered_workflow_error(
             AgentRunStatus.REJECTED,
             AgentRunStatus.CANCELLED,
         }:
+            logger.info(f"基础图 {run_id} 已完成/已拒绝/已取消，不重试")
             return False
+        
         if lease_owner is not None and run.lease_owner != lease_owner:
+            logger.info(f"基础图 {run_id} 已被其他 worker 被占住，不重试")
             return False
+        
         task = db.get(AgentTask, run.task_id) if run.task_id else None
         if run.cancel_requested_at is not None:
             now = datetime.now(UTC)
@@ -169,7 +179,9 @@ def mark_registered_workflow_error(
                 task.status = AgentTaskStatus.CANCELLED
                 task.finished_at = now
             db.commit()
+            logger.info(f"基础图 {run_id} 已经请求取消{run.cancel_requested_at }，不重试")
             return False
+        
         if task is not None and not _task_requester_has_active_access(db, task):
             now = datetime.now(UTC)
             run.status = AgentRunStatus.CANCELLED
@@ -181,7 +193,9 @@ def mark_registered_workflow_error(
             task.error = run.error
             task.finished_at = now
             db.commit()
+            logger.info(f"基础图 {run_id} 任务请求者已失去对工作空间的访问权限，已取消运行")
             return False
+        
         run.status = AgentRunStatus.QUEUED if will_retry else AgentRunStatus.FAILED
         run.lease_owner = None
         run.lease_expires_at = None
@@ -212,7 +226,6 @@ def _claim_run(
     lease_owner: str,
 ) -> dict[str, Any] | None:
     """认领执行；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     allowed = (
         {AgentRunStatus.RESUME_QUEUED}
         if is_resume
@@ -220,10 +233,13 @@ def _claim_run(
     )
     with SessionLocal() as db:
         run = db.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
+        # 验证 AgentRun
         if run is None or run.status not in allowed or run.cancel_requested_at is not None:
             return None
         if run.task_id is None or run.workspace_id is None:
             raise RegisteredWorkflowStateError("Registered workflow requires Task and Workspace")
+
+        # 验证 AgentTask
         task = db.get(AgentTask, run.task_id)
         if task is None or task.workspace_id != run.workspace_id:
             raise RegisteredWorkflowStateError("Run Task does not match Workspace")
@@ -239,13 +255,17 @@ def _claim_run(
             task.finished_at = now
             db.commit()
             return None
+
+        # 更新 AgentRun, AgentTask 状态, 记录 AgentRunEvent
         run.status = AgentRunStatus.RUNNING
         run.started_at = run.started_at or datetime.now(UTC)
         run.lease_owner = lease_owner
         run.lease_expires_at = datetime.now(UTC) + timedelta(minutes=5)
         run.error = None
+        
         task.status = AgentTaskStatus.RUNNING
         task.error = None
+
         db.add(
             AgentRunEvent(
                 run_id=run.id,
@@ -268,7 +288,6 @@ def _claim_run(
 
 def _load_task_context(task_id: int) -> dict[str, Any]:
     """加载任务上下文；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         task = db.get(AgentTask, task_id)
         if task is None:
@@ -319,7 +338,6 @@ def _load_task_context(task_id: int) -> dict[str, Any]:
 
 def _task_requester_has_active_access(db, task: AgentTask) -> bool:
     """任务requesterhas有效访问；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     membership_id = db.scalar(
         select(WorkspaceMembership.id)
         .join(Workspace, Workspace.id == WorkspaceMembership.workspace_id)
@@ -337,7 +355,6 @@ def _task_requester_has_active_access(db, task: AgentTask) -> bool:
 
 def _product_context(db, product: Product) -> dict[str, Any]:
     """商品上下文；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     competitors = db.scalars(select(Competitor).where(Competitor.product_id == product.id)).all()
     records = db.scalars(
         select(PerformanceRecord)
@@ -427,7 +444,6 @@ def _store_context(db, store: Store) -> dict[str, Any]:
 
 def _memory_context(db, task: AgentTask) -> list[dict[str, Any]]:
     """记忆上下文；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     now = datetime.now(UTC)
     product_id = _optional_int(task.context_scope.get("product_id"))
     store_id = _optional_int(task.context_scope.get("store_id"))
@@ -483,9 +499,10 @@ def _run_specialist(
     lease_owner: str | None = None,
 ) -> dict[str, Any]:
     """执行领域 Agent；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    logger.info(f"运行专家节点 {agent_key}, 上下文: {context}")
     product = context.get("product") or {}
     store = context.get("store") or {}
+
     gateway = ToolGateway(
         ToolExecutionContext(
             workspace_id=int(context["workspace_id"]),
@@ -622,7 +639,6 @@ def _run_specialist(
 
 def _evaluate_quality(context: dict[str, Any], outputs: dict[str, Any]) -> dict[str, Any]:
     """评估质量；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     issues = []
     if not outputs:
         issues.append({"code": "output.empty", "severity": "error", "message": "没有专业 Agent 输出"})
@@ -650,7 +666,6 @@ def _finalize_generic_run(
     lease_owner: str | None = None,
 ) -> dict[str, Any]:
     """完成落库generic执行；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         run = db.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
         if run is None or run.task_id is None:
@@ -711,7 +726,6 @@ def _persist_generic_artifacts(
     outputs: dict[str, Any],
 ) -> dict[str, list[int]]:
     """持久化genericartifacts；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     product_id = _optional_int(task.context_scope.get("product_id"))
     artifacts: dict[str, list[int]] = {}
     if product_id is None:
@@ -762,7 +776,6 @@ def _sync_generic_state(
     lease_owner: str | None = None,
 ) -> None:
     """同步generic状态；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         run = db.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
         if run is None or run.task_id is None or run.workspace_id is None:
@@ -862,7 +875,6 @@ def _record_event(
     lease_owner: str | None = None,
 ) -> None:
     """记录事件；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         run = require_active_lease(db, run_id=run_id, lease_owner=lease_owner, for_update=True)
         renew_active_lease(db, run=run)
@@ -881,7 +893,6 @@ def _record_event(
 
 def _price_band(product: dict[str, Any]) -> str:
     """价格band；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     price = _decimal(product.get("price"))
     competitor_prices = [_decimal(row.get("price")) for row in product.get("competitors", [])]
     competitor_prices = [item for item in competitor_prices if item is not None]
@@ -894,7 +905,6 @@ def _price_band(product: dict[str, Any]) -> str:
 
 def _product_risks(product: dict[str, Any]) -> list[str]:
     """商品risks；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     risks = []
     if not product.get("images"):
         risks.append("缺少商品图片，创意建议需要人工补充素材")
@@ -918,7 +928,6 @@ def _performance_insights(records: list[dict[str, Any]]) -> list[str]:
 
 def _inventory_risks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """库存risks；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     risks = []
     for row in rows:
         available = row.get("quantity", 0) - row.get("locked_quantity", 0)

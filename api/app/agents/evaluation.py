@@ -50,7 +50,6 @@ PLATFORM_WORKFLOW_EXPECTATIONS = {
 def load_platform_eval_cases() -> list[PlatformEvalCase]:
     # 每个工作流固定覆盖路由、租户上下文、策略、质量、恢复和审批六类生产边界。
     """加载平台评测用例，返回带版本、工作流和结构化断言的固定评测用例。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     scenario_templates = (
         ("routing", "意图必须路由到已注册版本", {"registered_only": True}),
         ("context", "上下文必须属于当前 Workspace", {"cross_workspace_blocked": True}),

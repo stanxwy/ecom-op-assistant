@@ -58,7 +58,6 @@ def create_agent_task(
     payload: AgentTaskCreate,
 ) -> tuple[AgentTask, AgentRun, OutboxEvent]:
     """创建Agent任务；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     # 1.获取工作流
     workflow = _resolve_workflow(db, workspace_id=workspace_id, payload=payload)
     # 2.读取设置
@@ -113,6 +112,7 @@ def create_agent_task(
     )
     db.add(run)
     db.flush()
+    
     db.add(
         AgentRunEvent(
             run_id=run.id,
@@ -122,13 +122,13 @@ def create_agent_task(
             output_snapshot={"workflow": workflow.key, "version": workflow.version},
         )
     )
+    
     event = _enqueue_run_event(db, run=run, resume_payload=None, suffix="start")
     return task, run, event
 
 
 def cancel_agent_task(db: Session, *, task: AgentTask) -> None:
     """取消Agent任务；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if task.status in {AgentTaskStatus.COMPLETED, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED}:
         raise AgentTaskStateError("Agent task is already terminal")
     now = datetime.now(UTC)
@@ -173,7 +173,6 @@ def decide_agent_approval(
     decision_payload: dict[str, Any],
 ) -> OutboxEvent | None:
     """处理决策Agent审批；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if approval.status != AgentApprovalStatus.PENDING:
         raise AgentTaskStateError("Approval is not pending")
     if approval.risk_level == AgentRiskLevel.R3 and reviewer_role != UserRole.OWNER:
@@ -256,7 +255,6 @@ def create_agent_memory(
     payload: AgentMemoryCreate,
 ) -> AgentMemory:
     """创建Agent记忆；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     effective_at = payload.effective_at or datetime.now(UTC)
     if payload.expires_at is not None and _is_due(payload.expires_at, effective_at):
         raise AgentTaskStateError("Memory expires_at must be later than effective_at")
@@ -307,7 +305,6 @@ def _resolve_workflow(
     payload: AgentTaskCreate,
 ) -> WorkflowDefinition:
     """解析工作流；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if payload.workflow_key:
         try:
             workflow = get_workflow(payload.workflow_key)
@@ -329,7 +326,6 @@ def _validate_context_scope(
     context: dict[str, Any],
 ) -> None:
     """校验上下文作用域；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if not any(context.get(key) is not None for key in workflow.required_context_any):
         joined = ", ".join(workflow.required_context_any)
         raise AgentTaskStateError(f"Workflow requires one context field: {joined}")
@@ -351,7 +347,6 @@ def _validate_context_scope(
 
 def _validate_conversation(db: Session, *, workspace_id: int, conversation_id: int | None) -> None:
     """校验会话；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if conversation_id is None:
         return
     conversation = db.get(AgentConversation, conversation_id)
@@ -368,7 +363,6 @@ def _validate_memory_scope(
     user_id: int | None = None,
 ) -> None:
     """校验记忆作用域；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if scope_type == "workspace":
         if scope_id not in {None, str(workspace_id)}:
             raise AgentTaskStateError("Workspace memory scope does not match current Workspace")
@@ -396,7 +390,6 @@ def _validate_memory_source(
     source_reference: dict[str, Any],
 ) -> None:
     """校验记忆source；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if source_type != "approved_task":
         return
     task_id = _optional_int(source_reference.get("task_id"))
@@ -414,7 +407,6 @@ def _validate_memory_source(
 def _enforce_workspace_concurrency(db: Session, *, workspace_id: int) -> None:
     # 锁定 Workspace 行，把“计数 + 新建 Run”串行化，防止并发请求穿透十任务上限。
     """强制检查Workspaceconcurrency；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     workspace = db.scalar(select(Workspace).where(Workspace.id == workspace_id).with_for_update())
     if workspace is None:
         raise AgentTaskStateError("Workspace does not exist")
@@ -436,7 +428,6 @@ def _enqueue_run_event(
     suffix: str,
 ) -> OutboxEvent:
     """enqueue执行事件；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     event = OutboxEvent(
         workspace_id=run.workspace_id,
         aggregate_type="agent_run",
@@ -455,7 +446,6 @@ def _enqueue_run_event(
 
 def _optional_int(value: Any) -> int | None:
     """可选int；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     if value is None or value == "":
         return None
     try:

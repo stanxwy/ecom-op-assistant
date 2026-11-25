@@ -26,11 +26,12 @@ from app.agents.persistence import open_postgres_checkpointer
 from app.agents.registry import get_workflow, is_workflow_enabled
 from app.agents.specialists import default_completion_client
 from app.core.config import get_settings
+from app.core.log import logger
 from app.db.session import SessionLocal
 from app.models import (
-    AgentReviewDecision,
     AgentApproval,
     AgentApprovalStatus,
+    AgentReviewDecision,
     AgentRiskLevel,
     AgentRun,
     AgentRunEvent,
@@ -42,9 +43,9 @@ from app.models import (
     CreativePlan,
     CreativePlanType,
     MembershipStatus,
+    OutboxEvent,
     Product,
     ProductDiagnosis,
-    OutboxEvent,
     User,
     UserStatus,
     Workspace,
@@ -59,7 +60,7 @@ from app.services.agent_leases import (
     require_active_lease,
 )
 
-
+# 定义 AgentRun 的非终态
 ACTIVE_AGENT_RUN_STATUSES = {
     AgentRunStatus.QUEUED,
     AgentRunStatus.RUNNING,
@@ -79,7 +80,7 @@ class AgentRunStateError(RuntimeError):
 
 def create_agent_run_record(db: Session, *, product: Product, requested_by: User) -> AgentRun:
     """创建Agent执行记录；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    # 1)
     active_run = db.scalar(
         select(AgentRun)
         .where(
@@ -92,6 +93,7 @@ def create_agent_run_record(db: Session, *, product: Product, requested_by: User
     if active_run is not None:
         raise AgentRunConflictError(f"Product already has active agent run {active_run.id}")
 
+    # 2)
     settings = get_settings()
     task = None
     workspace = db.get(Workspace, product.workspace_id) if product.workspace_id is not None else None
@@ -116,6 +118,8 @@ def create_agent_run_record(db: Session, *, product: Product, requested_by: User
         )
         db.add(task)
         db.flush()
+
+    # 3)
     run = AgentRun(
         thread_id=str(uuid4()),
         workspace_id=product.workspace_id,
@@ -140,6 +144,8 @@ def create_agent_run_record(db: Session, *, product: Product, requested_by: User
     )
     db.add(run)
     db.flush()
+
+    # 4)
     db.add(
         AgentRunEvent(
             run_id=run.id,
@@ -149,6 +155,8 @@ def create_agent_run_record(db: Session, *, product: Product, requested_by: User
             output_snapshot={"workflow": WORKFLOW_KEY, "version": WORKFLOW_VERSION},
         )
     )
+
+    # 5)
     if task is not None:
         db.add(
             OutboxEvent(
@@ -168,7 +176,6 @@ def create_agent_run_record(db: Session, *, product: Product, requested_by: User
 
 def dispatch_agent_run(run_id: int, resume_payload: dict[str, Any] | None = None) -> None:
     """调度Agent执行；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         run = db.get(AgentRun, run_id)
         if run is not None and run.task_id is not None:
@@ -186,20 +193,20 @@ def dispatch_agent_run(run_id: int, resume_payload: dict[str, Any] | None = None
                 )
                 db.add(event)
                 db.commit()
-            from app.services.outbox import kick_outbox_dispatcher
 
+            from app.services.outbox import kick_outbox_dispatcher
             try:
                 kick_outbox_dispatcher()
             except Exception:
                 # Outbox 已持久化，瞬时 Redis 故障不能把可恢复运行误标记为失败。
-                pass
+                logger.error("Outbox dispatcher failed, run_id: %s", run_id)
             return
+        
+    logger.info("直投基础流程图执行任务......................")
     from app.worker.tasks import run_agent_workflow_task
-
-    settings = get_settings()
     run_agent_workflow_task.apply_async(
         args=[run_id, resume_payload],
-        queue=settings.celery_agent_queue,
+        queue=get_settings().celery_agent_queue,
     )
 
 
@@ -211,7 +218,6 @@ def submit_agent_review(
     payload: ReviewResumePayload,
 ) -> AgentRunReview:
     """提交Agent审核；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     run = db.scalar(
         select(AgentRun)
         .where(AgentRun.id == run.id)
@@ -298,8 +304,8 @@ def run_agent_workflow(
     lease_owner: str | None = None,
 ) -> None:
     """执行Agent工作流；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     lease_owner = lease_owner or create_lease_owner("product-workflow", run_id)
+
     run_snapshot = _claim_agent_run(
         run_id,
         is_resume=resume_payload is not None,
@@ -327,10 +333,11 @@ def run_agent_workflow(
         "configurable": {"thread_id": run_snapshot["thread_id"]},
         "recursion_limit": 24,
     }
+
     with agent_lease_heartbeat(run_id, lease_owner), checkpointer_factory() as checkpointer:
         graph = build_product_operation_graph(checkpointer=checkpointer, deps=dependencies)
         if resume_payload is None:
-            graph.invoke(
+            first_run = graph.invoke(
                 {
                     "run_id": run_id,
                     "product_id": run_snapshot["product_id"],
@@ -341,9 +348,15 @@ def run_agent_workflow(
                 },
                 config=config,
             )
+            logger.info(f"平台工作流首次运行完成, 输出为: {first_run}")
+
         else:
-            graph.invoke(Command(resume=resume_payload), config=config)
+            resume_run = graph.invoke(Command(resume=resume_payload), config=config)
+            logger.info(f"平台工作流恢复运行完成, 输出为: {resume_run}")
+        
         graph_state = graph.get_state(config)
+        logger.info(f"平台工作流当前状态: {graph_state}")
+        
         _sync_agent_run_state(
             run_id,
             graph_state.values,
@@ -361,17 +374,26 @@ def mark_agent_run_task_error(
     lease_owner: str | None = None,
 ) -> bool:
     """标记Agent执行任务错误；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    logger.info(f"基础图 {run_id} 任务错误 {error}，重试 {will_retry}")
+
     with SessionLocal() as db:
+        # 不重试的3种情况
+        # 1. 已完成/已拒绝/已取消
+        # 2. 已被其他 worker 被占住
+        # 3. 已经请求取消
         run = db.get(AgentRun, run_id)
         if run is None or run.status in {
             AgentRunStatus.COMPLETED,
             AgentRunStatus.REJECTED,
             AgentRunStatus.CANCELLED,
         }:
+            logger.info(f"基础图 {run_id} 已完成/已拒绝/已取消，不重试")
             return False
+        
         if lease_owner is not None and run.lease_owner != lease_owner:
+            logger.info(f"基础图 {run_id} 已被其他 worker 被占住，不重试")
             return False
+        
         task = db.get(AgentTask, run.task_id) if run.task_id else None
         if run.cancel_requested_at is not None:
             now = datetime.now(UTC)
@@ -383,7 +405,10 @@ def mark_agent_run_task_error(
                 task.status = AgentTaskStatus.CANCELLED
                 task.finished_at = now
             db.commit()
+            logger.info(f"基础图 {run_id} 已经请求取消{run.cancel_requested_at }，不重试")
             return False
+
+        # 重试/失败
         run.status = (
             AgentRunStatus.RESUME_QUEUED
             if will_retry and is_resume
@@ -415,7 +440,6 @@ def mark_agent_run_task_error(
 
 def mark_agent_run_dispatch_failed(run_id: int, error: Exception) -> None:
     """标记Agent执行调度失败；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         run = db.get(AgentRun, run_id)
         if run is None:
@@ -441,7 +465,6 @@ def _claim_agent_run(
     lease_owner: str,
 ) -> dict[str, Any] | None:
     """认领Agent执行；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     allowed_statuses = (
         {AgentRunStatus.RESUME_QUEUED}
         if is_resume
@@ -455,11 +478,14 @@ def _claim_agent_run(
             or run.cancel_requested_at is not None
         ):
             return None
+        
         run.status = AgentRunStatus.RUNNING
-        run.error = None
         run.started_at = run.started_at or datetime.now(UTC)
         run.lease_owner = lease_owner
         run.lease_expires_at = datetime.now(UTC) + timedelta(minutes=5)
+        run.error = None
+
+        # 验证Task
         if run.task_id is not None:
             task = db.get(AgentTask, run.task_id)
             if task is not None:
@@ -477,6 +503,7 @@ def _claim_agent_run(
                     return None
                 task.status = AgentTaskStatus.RUNNING
                 task.error = None
+        
         db.add(
             AgentRunEvent(
                 run_id=run.id,
@@ -498,8 +525,6 @@ def _claim_agent_run(
 
 
 def _load_product_context(product_id: int) -> ProductContext:
-    """加载商品上下文；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         product = db.scalar(
             select(Product)
@@ -508,6 +533,7 @@ def _load_product_context(product_id: int) -> ProductContext:
         )
         if product is None:
             raise AgentRunStateError("Product not found while building agent context")
+        
         return ProductContext(
             product_id=product.id,
             name=product.name,
@@ -540,8 +566,9 @@ def _record_harness_event(
     *,
     lease_owner: str | None = None,
 ) -> None:
-    """记录harness事件；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
+    """
+    每次记录harness事件，都会顺便租期续约
+    """
     with SessionLocal() as db:
         run = require_active_lease(db, run_id=run_id, lease_owner=lease_owner, for_update=True)
         renew_active_lease(db, run=run)
@@ -572,12 +599,11 @@ def _sync_agent_run_state(
     interrupted: bool,
     lease_owner: str | None = None,
 ) -> None:
-    """同步Agent执行状态；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     with SessionLocal() as db:
         run = db.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
         if run is None:
             raise AgentRunStateError("Agent run not found while syncing state")
+        
         if interrupted:
             run = require_active_lease(
                 db,
@@ -610,15 +636,8 @@ def _sync_agent_run_state(
                             risk_level=AgentRiskLevel.R2,
                             status=AgentApprovalStatus.PENDING,
                             request_payload={
-                                "draft_output": redact_snapshot(
-                                    {
-                                        "diagnosis": values["diagnosis"],
-                                        "creative_plans": values["creative_plans"],
-                                    }
-                                    if values.get("diagnosis") and values.get("creative_plans")
-                                    else {}
-                                ),
-                                "quality_report": redact_snapshot(values.get("quality_report", {})),
+                                "draft_output": run.draft_output,
+                                "quality_report": run.quality_report,
                             },
                             decision_payload={},
                             expires_at=datetime.now(UTC) + timedelta(hours=24),
@@ -687,12 +706,13 @@ def _finalize_agent_run(
     lease_owner: str | None = None,
 ) -> dict[str, Any]:
     """完成落库Agent执行；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     operation_key = "finalize-v1"
     with SessionLocal() as db:
         run = db.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
         if run is None:
             raise AgentRunStateError("Agent run not found while finalizing")
+
+        # 幂等保护
         operation = db.scalar(
             select(AgentRunOperation).where(
                 AgentRunOperation.run_id == run_id,
@@ -701,6 +721,7 @@ def _finalize_agent_run(
         )
         if operation is not None and operation.status == "completed":
             return operation.result
+        
         run = require_active_lease(
             db,
             run_id=run_id,
@@ -794,7 +815,6 @@ def _finalize_agent_run(
 
 def _task_requester_has_active_access(db: Session, task: AgentTask) -> bool:
     """任务requesterhas有效访问；只交换结构化 Agent 状态或受控工具结果，支持 checkpoint、审计与恢复。"""
-    # 节点只通过结构化状态和受控工具交换数据，禁止绕过策略边界写入结果。
     membership_id = db.scalar(
         select(WorkspaceMembership.id)
         .join(Workspace, Workspace.id == WorkspaceMembership.workspace_id)

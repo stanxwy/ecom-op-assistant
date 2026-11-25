@@ -2,8 +2,9 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import or_, select
 
-from app.db.session import SessionLocal
 from app.core.config import get_settings
+from app.core.log import logger
+from app.db.session import SessionLocal
 from app.models import OutboxEvent, OutboxEventStatus
 
 
@@ -24,6 +25,7 @@ def dispatch_pending_outbox_events(*, limit: int = 50) -> int:
                 .with_for_update(skip_locked=True)
             ).all()
         )
+        logger.info(f"扫描到{len(events)}个投递事件")
         published = 0
         for event in events:
             try:
@@ -46,14 +48,15 @@ def dispatch_pending_outbox_events(*, limit: int = 50) -> int:
 
 
 def kick_outbox_dispatcher() -> None:
-    """kickOutboxdispatcher；集中执行业务校验、状态变更与持久化，并返回可验证结果。"""
+    logger.info("催投OutboxEvent")
     from app.worker.tasks import dispatch_outbox_events_task
     dispatch_outbox_events_task.apply_async(
         queue=get_settings().celery_maintenance_queue) # maintenance
 
 
 def _publish_event(event: OutboxEvent) -> None:
-    """publish事件，统一主流程中的格式、默认值和异常边界。"""
+    logger.info(f"投递OutboxEvent: payload={event.payload}, attempts={event.attempts}")
+    
     if event.event_type != "workflow.run.requested":
         raise RuntimeError(f"Unsupported outbox event type: {event.event_type}")
     from app.worker.tasks import run_registered_agent_workflow_task
