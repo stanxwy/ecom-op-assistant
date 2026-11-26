@@ -636,8 +636,11 @@ def _sync_agent_run_state(
                             risk_level=AgentRiskLevel.R2,
                             status=AgentApprovalStatus.PENDING,
                             request_payload={
-                                "draft_output": run.draft_output,
-                                "quality_report": run.quality_report,
+                                "draft_output": {
+                                    "diagnosis": values.get("diagnosis"),
+                                    "creative_plans": values.get("creative_plans"),
+                                },
+                                "quality_report": values.get("quality_report"),
                             },
                             decision_payload={},
                             expires_at=datetime.now(UTC) + timedelta(hours=24),

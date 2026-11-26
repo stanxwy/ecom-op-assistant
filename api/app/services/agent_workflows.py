@@ -810,8 +810,8 @@ def _sync_generic_state(
                     risk_level=AgentRiskLevel(task.risk_level),
                     status=AgentApprovalStatus.PENDING,
                     request_payload={
-                        "draft_output": run.draft_output,
-                        "quality_report": run.quality_report,
+                        "draft_output": values.get("agent_outputs", {}),
+                        "quality_report": values.get("quality_report", {}),
                     },
                     decision_payload={},
                     expires_at=datetime.now(UTC) + timedelta(hours=24),
