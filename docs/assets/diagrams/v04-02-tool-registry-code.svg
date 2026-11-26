@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#31527c"/>
+<text x="72.0" y="72.0" class="title">ToolRegistry.invoke 的服务端守卫顺序</text>
+<text x="72.0" y="108.0" class="subtitle">模型可见性在 as_langchain_tools() 裁剪；invoke() 仍独立执行存在性、权限、Schema 与 handler 校验</text>
+<style>.monoCode{font:500 13px Consolas,monospace;fill:#edf4ff}</style>
+<rect x="60" y="150" width="1080" height="570" rx="20" fill="#142747"/>
+<text x="88.0" y="182.0" class="monoCode"> 67          # 1. 验证工具是否注册，未知名称不能进入任何业务代码。</text>
+<text x="88.0" y="200.0" class="monoCode"> 68          registration = self._items.get(name)</text>
+<text x="88.0" y="218.0" class="monoCode"> 69          if registration is None:</text>
+<text x="88.0" y="236.0" class="monoCode"> 70              return ToolResult.failure(</text>
+<text x="88.0" y="254.0" class="monoCode"> 71                  code=ToolResultCode.NOT_FOUND,</text>
+<text x="88.0" y="272.0" class="monoCode"> 72                  message=f&quot;未注册工具：{name}&quot;,</text>
+<text x="88.0" y="290.0" class="monoCode"> 73              )</text>
+<text x="88.0" y="308.0" class="monoCode"> 74  </text>
+<text x="88.0" y="326.0" class="monoCode"> 75          # 2. 验证服务端权限；模型可见性裁剪不能替代这道检查。</text>
+<text x="88.0" y="344.0" class="monoCode"> 76          required = registration.spec.required_permission</text>
+<text x="88.0" y="362.0" class="monoCode"> 77          if required not in context.permissions:</text>
+<text x="88.0" y="380.0" class="monoCode"> 78              return ToolResult.failure(</text>
+<text x="88.0" y="398.0" class="monoCode"> 79                  code=ToolResultCode.FORBIDDEN,</text>
+<text x="88.0" y="416.0" class="monoCode"> 80                  message=f&quot;当前身份缺少权限：{required}&quot;,</text>
+<text x="88.0" y="434.0" class="monoCode"> 81              )</text>
+<text x="88.0" y="452.0" class="monoCode"> 82  </text>
+<text x="88.0" y="470.0" class="monoCode"> 83          # 3. 使用注册时绑定的 Pydantic Schema 解析不可信原始参数。</text>
+<text x="88.0" y="488.0" class="monoCode"> 84          try:</text>
+<text x="88.0" y="506.0" class="monoCode"> 85              args = registration.args_model.model_validate(raw_args)</text>
+<text x="88.0" y="524.0" class="monoCode"> 86          except ValidationError as exc:</text>
+<text x="88.0" y="542.0" class="monoCode"> 87              return ToolResult.failure(</text>
+<text x="88.0" y="560.0" class="monoCode"> 88                  code=ToolResultCode.INVALID_ARGUMENT,</text>
+<text x="88.0" y="578.0" class="monoCode"> 89                  message=&quot;工具参数未通过 Schema 校验&quot;,</text>
+<text x="88.0" y="596.0" class="monoCode"> 90                  data={&quot;errors&quot;: exc.errors(include_url=False, include_input=False)},</text>
+<text x="88.0" y="614.0" class="monoCode"> 91              )</text>
+<text x="88.0" y="632.0" class="monoCode"> 92  </text>
+<text x="88.0" y="650.0" class="monoCode"> 93          # 4. 仅把已校验参数交给业务处理函数，并透传结构化结果。</text>
+<text x="88.0" y="668.0" class="monoCode"> 94          return registration.handler(args, context)</text>
+<rect x="1170" y="160" width="360" height="104" rx="18" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+<text x="1194.0" y="196.0" class="heading">1　注册存在</text>
+<text x="1194.0" y="232.0" class="small">未知名称返回 NOT_FOUND</text>
+<rect x="1170" y="286" width="360" height="104" rx="18" fill="#fff" stroke="#1f9d94" stroke-width="2"/>
+<text x="1194.0" y="322.0" class="heading">2　服务端权限</text>
+<text x="1194.0" y="358.0" class="small">context.permissions 再检查</text>
+<rect x="1170" y="412" width="360" height="104" rx="18" fill="#fff" stroke="#e28a24" stroke-width="2"/>
+<text x="1194.0" y="448.0" class="heading">3　Schema</text>
+<text x="1194.0" y="484.0" class="small">model_validate(raw_args)</text>
+<rect x="1170" y="538" width="360" height="104" rx="18" fill="#fff" stroke="#2e9f65" stroke-width="2"/>
+<text x="1194.0" y="574.0" class="heading">4　handler</text>
+<text x="1194.0" y="610.0" class="small">只接收已校验参数</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">代码截图来自当前仓库源码；行号随源码变更需要重新生成并复核。</text>
+<text x="90.0" y="810.0" class="small">真实路径：harness-course/harness_course/tools/registry.py</text>
+</svg>

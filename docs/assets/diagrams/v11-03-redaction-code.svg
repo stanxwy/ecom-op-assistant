@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#31527c"/>
+<text x="72.0" y="72.0" class="title">递归脱敏发生在事件进入持久证据之前</text>
+<text x="72.0" y="108.0" class="subtitle">截图同时保留敏感键、dict/list 递归与 JSONL 写出前再次脱敏的真实行号</text>
+<style>.monoCode{font:500 13px Consolas,monospace;fill:#edf4ff}</style>
+<rect x="60" y="150" width="1080" height="570" rx="20" fill="#142747"/>
+<text x="88.0" y="182.0" class="monoCode"> 22  def redact_sensitive(value: Any) -&gt; Any:</text>
+<text x="88.0" y="200.0" class="monoCode"> 23      &quot;&quot;&quot;递归脱敏字典和列表中的凭证字段，同时保留排障所需结构。&quot;&quot;&quot;</text>
+<text x="88.0" y="218.0" class="monoCode"> 24  </text>
+<text x="88.0" y="236.0" class="monoCode"> 25      # 1. 字典按键名判断敏感字段；命中后只保留固定占位符。</text>
+<text x="88.0" y="254.0" class="monoCode"> 26      if isinstance(value, dict):</text>
+<text x="88.0" y="272.0" class="monoCode"> 27          return {</text>
+<text x="88.0" y="290.0" class="monoCode"> 28              str(key): (</text>
+<text x="88.0" y="308.0" class="monoCode"> 29                  &quot;&lt;redacted&gt;&quot;</text>
+<text x="88.0" y="326.0" class="monoCode"> 30                  if str(key).casefold() in SENSITIVE_KEYS</text>
+<text x="88.0" y="344.0" class="monoCode"> 31                  else redact_sensitive(item)</text>
+<text x="88.0" y="362.0" class="monoCode"> 32              )</text>
+<text x="88.0" y="380.0" class="monoCode"> 33              for key, item in value.items()</text>
+<text x="88.0" y="398.0" class="monoCode"> 34          }</text>
+<text x="88.0" y="416.0" class="monoCode"> 35      # 2. 列表和元组递归处理每个元素，避免嵌套载荷泄露凭证。</text>
+<text x="88.0" y="434.0" class="monoCode"> 36      if isinstance(value, (list, tuple)):</text>
+<text x="88.0" y="452.0" class="monoCode"> 37          return [redact_sensitive(item) for item in value]</text>
+<text x="88.0" y="470.0" class="monoCode"> 38      # 3. 其他标量保持原值，避免过度脱敏破坏业务证据。</text>
+<text x="88.0" y="488.0" class="monoCode"> 39      return value</text>
+<text x="88.0" y="506.0" class="monoCode">…</text>
+<text x="88.0" y="528.0" class="monoCode"> 95      # 1. 规范输出路径并创建父目录，支持首次运行直接导出。</text>
+<text x="88.0" y="546.0" class="monoCode"> 96      output_path = Path(path)</text>
+<text x="88.0" y="564.0" class="monoCode"> 97      output_path.parent.mkdir(parents=True, exist_ok=True)</text>
+<text x="88.0" y="582.0" class="monoCode"> 98      # 2. 覆盖当前运行的目标文件，逐行写入脱敏后的独立 JSON 对象。</text>
+<text x="88.0" y="600.0" class="monoCode"> 99      with output_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;, newline=&quot;\n&quot;) as stream:</text>
+<text x="88.0" y="618.0" class="monoCode">100          for event in events:</text>
+<text x="88.0" y="636.0" class="monoCode">101              safe_event = redact_sensitive(event)</text>
+<text x="88.0" y="654.0" class="monoCode">102              stream.write(json.dumps(safe_event, ensure_ascii=False) + &quot;\n&quot;)</text>
+<text x="88.0" y="672.0" class="monoCode">103      # 3. 返回实际路径，供 CLI 提示、测试读取和外部采集使用。</text>
+<text x="88.0" y="690.0" class="monoCode">104      return output_path</text>
+<rect x="1170" y="160" width="360" height="104" rx="18" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+<text x="1194.0" y="196.0" class="heading">1　敏感键识别</text>
+<text x="1194.0" y="232.0" class="small">命中后写入 &lt;redacted&gt;</text>
+<rect x="1170" y="286" width="360" height="104" rx="18" fill="#fff" stroke="#1f9d94" stroke-width="2"/>
+<text x="1194.0" y="322.0" class="heading">2　嵌套递归</text>
+<text x="1194.0" y="358.0" class="small">dict 与 list/tuple 继续遍历</text>
+<rect x="1170" y="412" width="360" height="104" rx="18" fill="#fff" stroke="#e28a24" stroke-width="2"/>
+<text x="1194.0" y="448.0" class="heading">3　写出前替换</text>
+<text x="1194.0" y="484.0" class="small">每个 event 再次脱敏</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">代码截图来自当前仓库源码；行号随源码变更需要重新生成并复核。</text>
+<text x="90.0" y="810.0" class="small">真实路径：harness-course/harness_course/harness/telemetry.py</text>
+</svg>

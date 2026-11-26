@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#1f9d94"/>
+<text x="72.0" y="72.0" class="title">五类来源进入同一个 ContextAssembler</text>
+<text x="72.0" y="108.0" class="subtitle">每类来源保留可信度、更新频率和使用节点；模型不会收到无限历史</text>
+<rect x="70" y="176" width="400" height="78" rx="16" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="94.0" y="207.0" class="strong">系统约束</text>
+<text x="220.0" y="207.0" class="small">代码配置 · 低频</text>
+<text x="94.0" y="236.0" class="body">目标：propose_refund</text>
+<path d="M470 215 H650" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<rect x="70" y="278" width="400" height="78" rx="16" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="94.0" y="309.0" class="strong">业务事实</text>
+<text x="220.0" y="309.0" class="small">订单仓储 · 实时</text>
+<text x="94.0" y="338.0" class="body">目标：全部决策节点</text>
+<path d="M470 317 H650" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<rect x="70" y="380" width="400" height="78" rx="16" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="94.0" y="411.0" class="strong">会话摘要</text>
+<text x="220.0" y="411.0" class="small">派生信息 · 按需</text>
+<text x="94.0" y="440.0" class="body">目标：propose_refund</text>
+<path d="M470 419 H650" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<rect x="70" y="482" width="400" height="78" rx="16" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="94.0" y="513.0" class="strong">近期消息</text>
+<text x="220.0" y="513.0" class="small">用户输入 · 实时</text>
+<text x="94.0" y="542.0" class="body">目标：propose_refund</text>
+<path d="M470 521 H650" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<rect x="70" y="584" width="400" height="78" rx="16" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="94.0" y="615.0" class="strong">长期记忆</text>
+<text x="220.0" y="615.0" class="small">Store · 跨 thread</text>
+<text x="94.0" y="644.0" class="body">目标：需要偏好的节点</text>
+<path d="M470 623 H650" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<g filter="url(#shadow)"><rect x="664" y="270" width="360" height="300" rx="24" fill="#eef8f7" stroke="#1f9d94" stroke-width="3"/></g>
+<text x="708.0" y="324.0" class="heading">ContextAssembler</text>
+<text x="708.0" y="372.0" class="body">事实一致性校验</text>
+<text x="708.0" y="414.0" class="body">字符预算分配</text>
+<text x="708.0" y="456.0" class="body">摘要与近期消息裁剪</text>
+<text x="708.0" y="512.0" class="mono">included_sources / truncated</text>
+<path d="M1024 420 H1176" stroke="#2e9f65" stroke-width="4" marker-end="url(#greenArrow)"/>
+<g filter="url(#shadow)"><rect x="1190" y="300" width="330" height="240" rx="24" fill="#f1fbf5" stroke="#2e9f65" stroke-width="3"/></g>
+<text x="1230.0" y="350.0" class="heading">ContextPacket</text>
+<text x="1230.0" y="398.0" class="mono">business_facts</text>
+<text x="1230.0" y="438.0" class="mono">recent_messages</text>
+<text x="1230.0" y="478.0" class="mono">character_count</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">上下文治理决定模型看见什么，但工具权限仍由执行层校验。</text>
+<text x="90.0" y="810.0" class="small">源码：agent/context.py · tests/test_context.py</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#1f9d94"/>
+<text x="72.0" y="72.0" class="title">Store 命名空间显式隔离租户与用户</text>
+<text x="72.0" y="108.0" class="subtitle">树节点写出真实 namespace 片段；隔离依赖完整路径，不只依赖颜色</text>
+<path d="M800 234 V267 H560 V294" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M800 234 V267 H1040 V294" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M560 374 V412 H360 V444" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M560 374 V412 H680 V444" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M1040 374 V412 H1160 V444" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<rect x="680" y="160" width="240" height="74" rx="18" fill="#fff" stroke="#31527c" stroke-width="2"/>
+<text x="800.0" y="206.0" class="heading" text-anchor="middle">tenants</text>
+<rect x="430" y="300" width="260" height="74" rx="18" fill="#fff" stroke="#1f9d94" stroke-width="2"/>
+<text x="560.0" y="346.0" class="heading" text-anchor="middle">TENANT-A</text>
+<rect x="910" y="300" width="260" height="74" rx="18" fill="#fff" stroke="#1f9d94" stroke-width="2"/>
+<text x="1040.0" y="346.0" class="heading" text-anchor="middle">TENANT-B</text>
+<rect x="230" y="450" width="260" height="74" rx="18" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+<text x="360.0" y="496.0" class="heading" text-anchor="middle">USER-001</text>
+<rect x="550" y="450" width="260" height="74" rx="18" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+<text x="680.0" y="496.0" class="heading" text-anchor="middle">USER-002</text>
+<rect x="1030" y="450" width="260" height="74" rx="18" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+<text x="1160.0" y="496.0" class="heading" text-anchor="middle">USER-001</text>
+<rect x="150" y="590" width="420" height="118" rx="18" fill="#eef8f7" stroke="#1f9d94" stroke-width="2"/>
+<text x="180.0" y="620.0" class="mono">namespace:</text>
+<text x="180.0" y="646.0" class="mono">tenants / A / users / USER-001 / memories</text>
+<text x="180.0" y="674.0" class="mono">key=contact_channel · memory_id 稳定</text>
+<text x="180.0" y="700.0" class="small">THREAD-2 可读取 THREAD-1 的偏好</text>
+<rect x="620" y="590" width="320" height="118" rx="18" fill="#f4f7fb" stroke="#9eb6dc" stroke-width="2"/>
+<text x="650.0" y="626.0" class="mono">TENANT-A / USER-002</text>
+<text x="650.0" y="664.0" class="mono">recall = []</text>
+<rect x="990" y="590" width="420" height="118" rx="18" fill="#f4f7fb" stroke="#9eb6dc" stroke-width="2"/>
+<text x="1020.0" y="626.0" class="mono">TENANT-B / USER-001</text>
+<text x="1020.0" y="664.0" class="body">与 TENANT-A 完全不同的 namespace</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">tenant_id 与 user_id 必须来自认证上下文；namespace 不是认证系统，但能防止正确路径串写串读。</text>
+<text x="90.0" y="810.0" class="small">源码：agent/memory.py::_namespace · Demo：07_memory_scope</text>
+</svg>

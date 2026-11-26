@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#17345f" flood-opacity="0.10"/></filter>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+    <style>
+      .title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}.subtitle{font:400 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.scope{font:700 17px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#167d78}.laneTitle{font:700 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}.laneText{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#dbe7f8}.artifact{font:700 16px Consolas,'Microsoft YaHei',monospace;fill:#17345f}.resp{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}.edge{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#31527c}.edgeGreen{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}.note{font:700 17px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}.small{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f6f8fc"/><rect width="1600" height="14" fill="#2f6bff"/>
+  <text x="72" y="72" class="title">一次售后请求跨越五层职责</text>
+  <text x="72" y="108" class="subtitle">每条箭头占用独立水平通道；蓝色表示请求与控制，绿色表示业务事实与验证结果</text>
+
+  <!-- Agent 是整体协调边界，不是与 Model、Runtime、Harness 并列的单一组件。 -->
+  <rect x="54" y="142" width="1162" height="678" rx="28" fill="none" stroke="#1f9d94" stroke-width="2" stroke-dasharray="10 8"/>
+  <rect x="82" y="130" width="330" height="34" rx="17" fill="#f6f8fc"/><text x="96" y="153" class="scope">Agent 整体协调范围：入口 + Model + Runtime + Harness</text>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(72 180)"><rect width="210" height="132" rx="18" fill="#fff"/><path d="M0 18 Q0 0 18 0 H192 Q210 0 210 18 V58 H0z" fill="#31527c"/><text x="22" y="38" class="laneTitle">用户 / 入口</text><text x="20" y="84" class="artifact">request_id</text><text x="20" y="108" class="resp">认证身份与业务目标</text></g>
+    <g transform="translate(302 180)"><rect width="254" height="132" rx="18" fill="#fff"/><path d="M0 18 Q0 0 18 0 H236 Q254 0 254 18 V58 H0z" fill="#62728a"/><text x="22" y="38" class="laneTitle">Model</text><text x="20" y="84" class="artifact">RefundProposal</text><text x="20" y="108" class="resp">理解语言并提出结构化建议</text></g>
+    <g transform="translate(576 180)"><rect width="254" height="132" rx="18" fill="#fff"/><path d="M0 18 Q0 0 18 0 H236 Q254 0 254 18 V58 H0z" fill="#2f6bff"/><text x="22" y="38" class="laneTitle">LangGraph Runtime</text><text x="20" y="84" class="artifact">State / Checkpoint</text><text x="20" y="108" class="resp">推进节点、暂停并恢复线程</text></g>
+    <g transform="translate(850 180)"><rect width="346" height="132" rx="18" fill="#fff"/><path d="M0 18 Q0 0 18 0 H328 Q346 0 346 18 V58 H0z" fill="#1f9d94"/><text x="22" y="38" class="laneTitle">Harness</text><text x="20" y="84" class="artifact">policy / permission / verification</text><text x="20" y="108" class="resp">约束建议、建立授权并核验结果</text></g>
+    <g transform="translate(1236 180)"><rect width="292" height="132" rx="18" fill="#fff"/><path d="M0 18 Q0 0 18 0 H274 Q292 0 292 18 V58 H0z" fill="#17345f"/><text x="22" y="38" class="laneTitle">业务系统</text><text x="20" y="84" class="artifact">order / refund record</text><text x="20" y="108" class="resp">订单与退款记录是最终事实</text></g>
+  </g>
+
+  <!-- 六条独立通道，没有交叉、回折或穿越文字。 -->
+  <rect x="72" y="344" width="1456" height="62" rx="16" fill="#eef4ff"/>
+  <path d="M210 375 H700" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/><text x="334" y="365" class="edge">1　已认证请求进入 State</text>
+
+  <rect x="72" y="424" width="1456" height="62" rx="16" fill="#f5f7fb"/>
+  <path d="M700 455 H430" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/><text x="362" y="445" class="edge">2　Runtime 向 Model 提供 ContextPacket</text>
+
+  <rect x="72" y="504" width="1456" height="62" rx="16" fill="#eef4ff"/>
+  <path d="M430 535 H1020" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/><text x="600" y="525" class="edge">3　Model 只返回 RefundProposal</text>
+
+  <rect x="72" y="584" width="1456" height="62" rx="16" fill="#eef4ff"/>
+  <path d="M1020 615 H1380" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/><text x="900" y="605" class="edge">4　Harness 放行绑定审批与幂等键的工具调用</text>
+
+  <rect x="72" y="664" width="1456" height="62" rx="16" fill="#f1fbf5"/>
+  <path d="M1380 695 H1020" stroke="#2e9f65" stroke-width="4" marker-end="url(#greenArrow)"/><text x="1010" y="685" class="edgeGreen">5　业务系统返回 refund record</text>
+
+  <rect x="72" y="744" width="1456" height="62" rx="16" fill="#f1fbf5"/>
+  <path d="M1020 775 H210" stroke="#2e9f65" stroke-width="4" marker-end="url(#greenArrow)"/><text x="452" y="765" class="edgeGreen">6　VerificationResult 通过后返回已验证事实</text>
+
+  <text x="72" y="854" class="small">关键边界：建议 ≠ 授权；工具返回 ≠ 最终事实；Agent 负责协调，但不能替代任何一层的责任。</text>
+</svg>

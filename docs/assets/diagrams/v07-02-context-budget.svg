@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#1f9d94"/>
+<text x="72.0" y="72.0" class="title">上下文预算先保护必需事实</text>
+<text x="72.0" y="108.0" class="subtitle">课程使用字符数作为确定性教学预算；关键内容超限时明确失败，不静默删除</text>
+<rect x="120" y="180" width="560" height="500" rx="24" fill="#fff" stroke="#31527c" stroke-width="3"/>
+<line x1="90" y1="210" x2="120" y2="210" stroke="#9eb6dc" stroke-width="2"/>
+<text x="78.0" y="215.0" class="small" text-anchor="end">1200</text>
+<line x1="90" y1="322" x2="120" y2="322" stroke="#9eb6dc" stroke-width="2"/>
+<text x="78.0" y="327.0" class="small" text-anchor="end">900</text>
+<line x1="90" y1="434" x2="120" y2="434" stroke="#9eb6dc" stroke-width="2"/>
+<text x="78.0" y="439.0" class="small" text-anchor="end">600</text>
+<line x1="90" y1="546" x2="120" y2="546" stroke="#9eb6dc" stroke-width="2"/>
+<text x="78.0" y="551.0" class="small" text-anchor="end">300</text>
+<line x1="90" y1="658" x2="120" y2="658" stroke="#9eb6dc" stroke-width="2"/>
+<text x="78.0" y="663.0" class="small" text-anchor="end">0</text>
+<rect x="145" y="220" width="510" height="120" rx="16" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/>
+<text x="170.0" y="256.0" class="strong">近期消息（从新到旧选择）</text>
+<text x="170.0" y="288.0" class="mono">optional</text>
+<rect x="145" y="348" width="510" height="92" rx="16" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/>
+<text x="170.0" y="384.0" class="strong">会话摘要（放不下则移除）</text>
+<text x="170.0" y="416.0" class="mono">optional</text>
+<rect x="145" y="448" width="510" height="104" rx="16" fill="#eef8f7" stroke="#1f9d94" stroke-width="2"/>
+<text x="170.0" y="484.0" class="strong">业务事实 order / amount</text>
+<text x="170.0" y="516.0" class="mono">required</text>
+<rect x="145" y="560" width="510" height="100" rx="16" fill="#eef8f7" stroke="#1f9d94" stroke-width="2"/>
+<text x="170.0" y="596.0" class="strong">系统约束 policy / role</text>
+<text x="170.0" y="628.0" class="mono">required</text>
+<rect x="760" y="202" width="720" height="180" rx="22" fill="#f1fbf5" stroke="#2e9f65" stroke-width="2"/>
+<text x="800.0" y="246.0" class="heading">可选内容超限</text>
+<text x="800.0" y="288.0" class="body">移除摘要或较旧消息</text>
+<text x="800.0" y="330.0" class="mono">truncated=true · 继续输出 ContextPacket</text>
+<rect x="760" y="430" width="720" height="180" rx="22" fill="#fff3f3" stroke="#d95252" stroke-width="2"/>
+<text x="800.0" y="474.0" class="heading">必需内容本身超限</text>
+<text x="800.0" y="516.0" class="body">不删除订单号、金额或系统约束</text>
+<text x="800.0" y="558.0" class="mono">raise ContextBudgetExceeded</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">预算降级只能影响 optional 内容；required 事实不足时必须停止模型调用。</text>
+<text x="90.0" y="810.0" class="small">源码：assemble_context() · max_characters=1200</text>
+</svg>

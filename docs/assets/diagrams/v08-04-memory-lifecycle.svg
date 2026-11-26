@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">一条长期记忆具有可审计生命周期</text>
+<text x="72.0" y="108.0" class="subtitle">删除表示课程 Store 查询为空，不等同于完整生产合规清除证明</text>
+<path d="M80 520 H1520" stroke="#2f6bff" stroke-width="6" marker-end="url(#blueArrow)"/>
+<line x1="193.6" y1="430" x2="193.6" y2="506" stroke="#1f9d94" stroke-width="3"/>
+<circle cx="193.6" cy="520" r="11" fill="#1f9d94"/>
+<g filter="url(#shadow)"><rect x="50.0" y="190" width="287.2" height="240" rx="20" fill="#fff" stroke="#1f9d94" stroke-width="2"/></g>
+<text x="70.0" y="228.0" class="heading">create v1</text>
+<text x="70.0" y="275.0" class="mono">memory_id 稳定</text>
+<text x="70.0" y="317.0" class="mono">created_at=t1</text>
+<line x1="496.8" y1="430" x2="496.8" y2="506" stroke="#2f6bff" stroke-width="3"/>
+<circle cx="496.8" cy="520" r="11" fill="#2f6bff"/>
+<g filter="url(#shadow)"><rect x="353.2" y="190" width="287.2" height="240" rx="20" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="373.2" y="228.0" class="heading">update v2</text>
+<text x="373.2" y="275.0" class="body">同类型 key 覆盖</text>
+<text x="373.2" y="317.0" class="mono">updated_at=t2</text>
+<line x1="800.0" y1="430" x2="800.0" y2="506" stroke="#2f6bff" stroke-width="3"/>
+<circle cx="800.0" cy="520" r="11" fill="#2f6bff"/>
+<g filter="url(#shadow)"><rect x="656.4" y="190" width="287.2" height="240" rx="20" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="676.4" y="228.0" class="heading">read</text>
+<text x="676.4" y="275.0" class="body">完整 namespace</text>
+<text x="676.4" y="317.0" class="body">MemoryRecord 校验</text>
+<line x1="1103.2" y1="430" x2="1103.2" y2="506" stroke="#e28a24" stroke-width="3"/>
+<circle cx="1103.2" cy="520" r="11" fill="#e28a24"/>
+<g filter="url(#shadow)"><rect x="959.6" y="190" width="287.2" height="240" rx="20" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<text x="979.6" y="228.0" class="heading">delete</text>
+<text x="979.6" y="275.0" class="mono">forget(type)</text>
+<text x="979.6" y="317.0" class="body">仅当前用户类型</text>
+<line x1="1406.4" y1="430" x2="1406.4" y2="506" stroke="#d95252" stroke-width="3"/>
+<circle cx="1406.4" cy="520" r="11" fill="#d95252"/>
+<g filter="url(#shadow)"><rect x="1262.8" y="190" width="287.2" height="240" rx="20" fill="#fff" stroke="#d95252" stroke-width="2"/></g>
+<text x="1282.8" y="228.0" class="heading">missing</text>
+<text x="1282.8" y="275.0" class="body">recall 不再返回</text>
+<text x="1282.8" y="317.0" class="mono">delete again=false</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">版本递增保留更新时间语义；同类型只保留一个当前真相源。</text>
+<text x="90.0" y="810.0" class="small">源码：InMemoryMemoryStore.upsert/list_for_user/delete · tests/test_memory.py</text>
+</svg>

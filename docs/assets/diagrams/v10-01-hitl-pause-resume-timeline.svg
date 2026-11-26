@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+    <marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+    <style>
+      .title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}.subtitle{font:400 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.time{font:700 15px Consolas,'Microsoft YaHei',monospace;fill:#31527c}.step{font:700 18px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}.code{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}.edge{font:700 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#31527c}.wait{font:700 22px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}.branch{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}.small{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f6f8fc"/><rect width="1600" height="14" fill="#e28a24"/>
+  <text x="72" y="72" class="title">人工审批是可恢复的运行时暂停</text>
+  <text x="72" y="108" class="subtitle">主时间线从左向右；人工分支只在等待点向下展开，批准与修改重新合流，拒绝在分支内终止</text>
+
+  <!-- 顶部主时间线：proposal → policy → interrupt → waiting。 -->
+  <path d="M326 232 H348" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <path d="M606 232 H628" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <path d="M886 232 H908" stroke="#e28a24" stroke-width="4" marker-end="url(#orangeArrow)"/>
+  <g filter="url(#shadow)">
+    <g transform="translate(72 166)"><rect width="254" height="132" rx="20" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/><text x="22" y="34" class="time">T0 · PROPOSAL</text><text x="22" y="70" class="step">生成 299 元退款建议</text><text x="22" y="102" class="code">ORDER-1001 · refund-v1</text></g>
+    <g transform="translate(352 166)"><rect width="254" height="132" rx="20" fill="#fff8ef" stroke="#e28a24" stroke-width="2"/><text x="22" y="34" class="time">T1 · POLICY</text><text x="22" y="70" class="step">超过自动退款阈值</text><text x="22" y="102" class="code">amount=299 &gt; threshold=200</text></g>
+    <g transform="translate(632 166)"><rect width="254" height="132" rx="20" fill="#fff8ef" stroke="#e28a24" stroke-width="3"/><text x="22" y="34" class="time">T2 · INTERRUPT</text><text x="22" y="70" class="step">保存审批载荷并暂停</text><text x="22" y="102" class="code">interrupt(payload)</text></g>
+    <g transform="translate(912 166)"><rect width="334" height="132" rx="20" fill="#fff1df" stroke="#e28a24" stroke-width="3"/><text x="22" y="34" class="time">WAITING_APPROVAL</text><text x="22" y="70" class="step">等待外部结构化决定</text><text x="22" y="102" class="code">refund_count=0 · checkpoint=saved</text></g>
+  </g>
+
+  <!-- 等待点进入独立审批分支。三条线从同一网关发出，不互相交叉。 -->
+  <path d="M1079 298 V342" stroke="#e28a24" stroke-width="4" marker-end="url(#orangeArrow)"/>
+  <polygon points="1079,350 1097,368 1079,386 1061,368" fill="#fff8ef" stroke="#e28a24" stroke-width="3"/>
+  <path d="M1061 368 H532 V418" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+  <path d="M1079 386 V398 H812 V418" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+  <path d="M1097 368 H1338 V418" fill="none" stroke="#e28a24" stroke-width="3" marker-end="url(#orangeArrow)"/>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(412 426)"><rect width="240" height="108" rx="18" fill="#f1fbf5" stroke="#2e9f65" stroke-width="2"/><text x="22" y="38" class="branch">批准 approve</text><text x="22" y="72" class="code">按原金额生成 operation_key</text></g>
+    <g transform="translate(692 426)"><rect width="240" height="108" rx="18" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/><text x="22" y="38" class="branch">修改 edit</text><text x="22" y="72" class="code">重算 operation_key</text></g>
+    <g transform="translate(1218 426)"><rect width="240" height="108" rx="18" fill="#fff3f3" stroke="#d95252" stroke-width="2"/><text x="22" y="38" class="branch">拒绝 reject</text><text x="22" y="70" class="code">终止 · refund_count=0</text></g>
+  </g>
+
+  <!-- approve 与 edit 在恢复前合流；reject 没有任何通向执行区的箭头。 -->
+  <path d="M532 534 V584 H812" fill="none" stroke="#2f6bff" stroke-width="3"/>
+  <path d="M812 534 V600" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+  <circle cx="812" cy="584" r="7" fill="#2f6bff"/>
+  <text x="588" y="574" class="edge">可信通道合流</text>
+
+  <!-- 恢复后的执行链仍然从左向右。 -->
+  <path d="M894 684 H922" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <path d="M1184 684 H1212" stroke="#2e9f65" stroke-width="4" marker-end="url(#greenArrow)"/>
+  <g filter="url(#shadow)">
+    <g transform="translate(632 618)"><rect width="262" height="132" rx="20" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/><text x="22" y="34" class="time">T3 · RESUME</text><text x="22" y="70" class="step">恢复同一 thread</text><text x="22" y="102" class="code">Command(resume=...)</text></g>
+    <g transform="translate(922 618)"><rect width="262" height="132" rx="20" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/><text x="22" y="34" class="time">T4 · EXECUTE</text><text x="22" y="70" class="step">受控执行退款</text><text x="22" y="102" class="code">idempotency_key</text></g>
+    <g transform="translate(1212 618)"><rect width="262" height="132" rx="20" fill="#f1fbf5" stroke="#2e9f65" stroke-width="3"/><text x="22" y="34" class="time">T5 · VERIFIED</text><text x="22" y="70" class="step">回读业务记录</text><text x="22" y="102" class="code">REFUND-0001 · count=1</text></g>
+  </g>
+
+  <rect x="72" y="790" width="1456" height="64" rx="18" fill="#eaf0fb"/>
+  <text x="102" y="820" class="step">不变量</text><text x="202" y="820" class="small">暂停前无副作用；恢复不是重跑；拒绝路径不接触执行区；只有 T5 后才能声明退款成功。</text>
+  <text x="102" y="844" class="small">对应源码：harness_course/harness/approval.py · agent/graph.py · Demo：09_hitl_resume</text>
+</svg>

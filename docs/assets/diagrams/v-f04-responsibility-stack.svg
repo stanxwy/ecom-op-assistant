@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">LangChain、LangGraph 与 Harness 承担不同责任</text>
+<text x="72.0" y="108.0" class="subtitle">技术栈从候选生成到运行编排，再到确定性控制和最终业务事实</text>
+<path d="M333.6 407 H357.6" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M635.2 407 H659.2" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M936.8 407 H960.8" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M1238.4 407 H1262.4" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<g filter="url(#shadow)"><rect x="60.0" y="242" width="273.6" height="330" rx="24" fill="#fff" stroke="#31527c" stroke-width="2"/></g>
+<path d="M60.0 266 Q60.0 242 84.0 242 H309.6 Q333.6 242 333.6 266 V324 H60.0z" fill="#31527c"/>
+<text x="84.0" y="294.0" class="white">Model</text>
+<text x="84.0" y="370.0" class="body">理解语言</text>
+<text x="84.0" y="412.0" class="body">RefundProposal</text>
+<g filter="url(#shadow)"><rect x="361.6" y="242" width="273.6" height="330" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<path d="M361.6 266 Q361.6 242 385.6 242 H611.2 Q635.2 242 635.2 266 V324 H361.6z" fill="#2f6bff"/>
+<text x="385.6" y="294.0" class="white">LangChain</text>
+<text x="385.6" y="370.0" class="body">messages / tools</text>
+<text x="385.6" y="412.0" class="body">统一模型入口</text>
+<g filter="url(#shadow)"><rect x="663.2" y="242" width="273.6" height="330" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<path d="M663.2 266 Q663.2 242 687.2 242 H912.8 Q936.8 242 936.8 266 V324 H663.2z" fill="#2f6bff"/>
+<text x="687.2" y="294.0" class="white">LangGraph</text>
+<text x="687.2" y="370.0" class="body">State / Checkpoint</text>
+<text x="687.2" y="412.0" class="body">节点与暂停恢复</text>
+<g filter="url(#shadow)"><rect x="964.8" y="242" width="273.6" height="330" rx="24" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<path d="M964.8 266 Q964.8 242 988.8 242 H1214.4 Q1238.4 242 1238.4 266 V324 H964.8z" fill="#e28a24"/>
+<text x="988.8" y="294.0" class="white">Harness</text>
+<text x="988.8" y="370.0" class="body">policy / approval</text>
+<text x="988.8" y="412.0" class="body">permission / verification</text>
+<g filter="url(#shadow)"><rect x="1266.4" y="242" width="273.6" height="330" rx="24" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<path d="M1266.4 266 Q1266.4 242 1290.4 242 H1516.0 Q1540.0 242 1540.0 266 V324 H1266.4z" fill="#2e9f65"/>
+<text x="1290.4" y="294.0" class="white">业务系统</text>
+<text x="1290.4" y="370.0" class="body">order</text>
+<text x="1290.4" y="412.0" class="body">refund record</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">Harness 不是 LangGraph 的上级产品；它是围绕运行时落实业务控制的工程层。</text>
+<text x="90.0" y="810.0" class="small">项目：agent/ · harness/ · tools/ · domain/</text>
+</svg>

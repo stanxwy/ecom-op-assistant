@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+    <marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+    <style>
+      .title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}.subtitle{font:400 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.node{font:700 24px Consolas,'Microsoft YaHei',monospace}.desc{font:400 17px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}.edge{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#31527c}.small{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.legend{font:700 17px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#31445f}.bad{font:700 17px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f6f8fc"/><rect width="1600" height="14" fill="#2f6bff"/>
+  <text x="72" y="72" class="title">受限计划只允许显式状态转换</text>
+  <text x="72" y="108" class="subtitle">上半区只展示合法边；非法跳步放入独立示例区，避免与真实转换线交叉</text>
+
+  <!-- 合法转换线先绘制，全部位于节点之间的留白。 -->
+  <path d="M310 335 H386" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <text x="320" y="311" class="edge">开始执行</text>
+  <path d="M660 315 H1056" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <text x="808" y="291" class="edge">执行成功</text>
+  <path d="M470 395 V506" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <text x="296" y="456" class="edge">需要审批</text>
+  <path d="M610 506 V395" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <text x="630" y="456" class="edge">批准或修改后恢复</text>
+  <path d="M660 365 H900 V450 H1165 V506" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <text x="754" y="392" class="edge">执行失败</text>
+  <path d="M660 585 H1056" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+  <text x="798" y="561" class="edge">人工拒绝</text>
+
+  <g filter="url(#shadow)">
+    <rect x="90" y="280" width="220" height="110" rx="22" fill="#fff" stroke="#9eb6dc" stroke-width="3"/>
+    <text x="132" y="328" class="node" fill="#31527c">pending</text><text x="132" y="362" class="desc">等待运行</text>
+    <rect x="400" y="280" width="260" height="110" rx="22" fill="#eef4ff" stroke="#2f6bff" stroke-width="3"/>
+    <text x="442" y="328" class="node" fill="#2f6bff">running</text><text x="442" y="362" class="desc">节点正在执行</text>
+    <rect x="400" y="520" width="260" height="130" rx="22" fill="#fff8ef" stroke="#e28a24" stroke-width="3"/>
+    <text x="427" y="572" class="node" fill="#c46d10">waiting_approval</text><text x="442" y="610" class="desc">等待人工决定</text>
+    <rect x="1070" y="260" width="250" height="110" rx="22" fill="#f1fbf5" stroke="#2e9f65" stroke-width="3"/>
+    <text x="1110" y="308" class="node" fill="#2e9f65">succeeded</text><text x="1110" y="342" class="desc">终态：完成</text>
+    <rect x="1070" y="520" width="250" height="130" rx="22" fill="#fff3f3" stroke="#d95252" stroke-width="3"/>
+    <text x="1122" y="572" class="node" fill="#c23e3e">failed</text><text x="1122" y="610" class="desc">终态：失败</text>
+  </g>
+
+  <rect x="72" y="704" width="1456" height="116" rx="22" fill="#fff3f3" stroke="#d95252" stroke-width="2"/>
+  <text x="104" y="740" class="legend">独立非法示例</text>
+  <rect x="298" y="728" width="170" height="58" rx="14" fill="#fff" stroke="#d95252" stroke-width="2"/><text x="330" y="765" class="node" font-size="18" fill="#c23e3e">pending</text>
+  <path d="M478 757 H704" stroke="#d95252" stroke-width="4" stroke-dasharray="12 9" marker-end="url(#redArrow)"/>
+  <circle cx="590" cy="757" r="22" fill="#fff3f3" stroke="#d95252" stroke-width="3"/><path d="M580 747 L600 767 M600 747 L580 767" stroke="#d95252" stroke-width="4"/>
+  <rect x="718" y="728" width="210" height="58" rx="14" fill="#fff" stroke="#d95252" stroke-width="2"/><text x="744" y="765" class="node" font-size="18" fill="#c23e3e">succeeded</text>
+  <text x="972" y="754" class="bad">转换表拒绝：pending 不能跳过 running</text><text x="972" y="782" class="small">终态不可恢复；waiting_approval 也不能直接成功</text>
+  <text x="72" y="862" class="small">对应源码：harness_course/agent/plan.py · ALLOWED_TRANSITIONS · Demo：02_state_machine_guard</text>
+</svg>

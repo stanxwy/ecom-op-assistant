@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">图对象关闭后仍可从 SQLite 恢复同一 thread</text>
+<text x="72.0" y="108.0" class="subtitle">进程 A 与进程 B 不共享内存对象；唯一桥梁是持久 Checkpoint 与同一个 thread_id</text>
+<rect x="70" y="170" width="1040" height="220" rx="24" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/>
+<text x="100.0" y="212.0" class="heading">进程 A</text>
+<path d="M470 300 H556" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M820 300 H886" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<rect x="220" y="248" width="250" height="104" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="242.0" y="286.0" class="strong">运行到 interrupt</text>
+<text x="242.0" y="322.0" class="mono">status=approval_required</text>
+<rect x="570" y="248" width="250" height="104" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="592.0" y="286.0" class="strong">写入 Checkpoint</text>
+<text x="592.0" y="322.0" class="mono">refund_count=0</text>
+<rect x="900" y="248" width="250" height="104" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="922.0" y="286.0" class="strong">关闭连接与图</text>
+<text x="922.0" y="322.0" class="mono">内存对象销毁</text>
+<rect x="1180" y="200" width="340" height="150" rx="22" fill="#fff8ef" stroke="#e28a24" stroke-width="3"/>
+<text x="1214.0" y="244.0" class="heading">SQLite Checkpoint</text>
+<text x="1214.0" y="286.0" class="mono">.runtime/demo-checkpoints.sqlite</text>
+<text x="1214.0" y="320.0" class="mono">thread_id=DEMO-CKPT-…</text>
+<path d="M1110 300 H1166" stroke="#e28a24" stroke-width="4" marker-end="url(#orangeArrow)"/>
+<rect x="70" y="446" width="1450" height="240" rx="24" fill="#f1fbf5" stroke="#2e9f65" stroke-width="2"/>
+<text x="100.0" y="488.0" class="heading">进程 B</text>
+<path d="M460 582 H546" stroke="#2e9f65" stroke-width="3" marker-end="url(#greenArrow)"/>
+<path d="M810 582 H896" stroke="#2e9f65" stroke-width="3" marker-end="url(#greenArrow)"/>
+<path d="M1160 582 H1226" stroke="#2e9f65" stroke-width="3" marker-end="url(#greenArrow)"/>
+<rect x="210" y="526" width="250" height="112" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="230.0" y="564.0" class="strong">重新创建仓储与图</text>
+<text x="230.0" y="604.0" class="mono">new graph object</text>
+<rect x="560" y="526" width="250" height="112" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="580.0" y="564.0" class="strong">读取相同 thread</text>
+<text x="580.0" y="604.0" class="mono">Checkpoint 恢复暂停点</text>
+<rect x="910" y="526" width="250" height="112" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="930.0" y="564.0" class="strong">提交 approve</text>
+<text x="930.0" y="604.0" class="mono">Command(resume=...)</text>
+<rect x="1240" y="526" width="250" height="112" rx="18" fill="#fff" stroke="#9eb6dc" stroke-width="2"/>
+<text x="1260.0" y="564.0" class="strong">执行并验证</text>
+<text x="1260.0" y="604.0" class="mono">verified · refund_count=1</text>
+<path d="M1350 350 V430 H685 V512" fill="none" stroke="#2e9f65" stroke-width="4" marker-end="url(#greenArrow)"/>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">Checkpoint 恢复运行状态；新的业务仓储仍需依靠幂等与写后验证确认退款事实。</text>
+<text x="90.0" y="810.0" class="small">Demo：04_checkpoint_resume · open_sqlite_checkpointer()</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">退款工具调用依次穿过五个执行边界</text>
+<text x="72.0" y="108.0" class="subtitle">审批操作键在 Graph Node 中建立；Registry 负责工具合同；Repository 负责业务唯一性</text>
+<path d="M310 350 H346" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<path d="M610 350 H646" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<path d="M910 350 H946" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<path d="M1210 350 H1246" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<g filter="url(#shadow)"><rect x="60" y="220" width="250" height="260" rx="22" fill="#fff" stroke="#31527c" stroke-width="2"/></g>
+<text x="82.0" y="268.0" class="heading">Graph Node</text>
+<text x="82.0" y="330.0" class="body">raw args</text>
+<text x="82.0" y="374.0" class="mono">approved operation_key</text>
+<g filter="url(#shadow)"><rect x="360" y="220" width="250" height="260" rx="22" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="382.0" y="268.0" class="heading">ToolRegistry</text>
+<text x="382.0" y="330.0" class="body">存在 + 权限</text>
+<text x="382.0" y="374.0" class="body">ToolResult</text>
+<g filter="url(#shadow)"><rect x="660" y="220" width="250" height="260" rx="22" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="682.0" y="268.0" class="heading">Pydantic</text>
+<text x="682.0" y="330.0" class="body">IssueRefundArgs</text>
+<text x="682.0" y="374.0" class="body">parsed args</text>
+<g filter="url(#shadow)"><rect x="960" y="220" width="250" height="260" rx="22" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<text x="982.0" y="268.0" class="heading">issue_refund</text>
+<text x="982.0" y="330.0" class="mono">owner / paid_amount</text>
+<text x="982.0" y="374.0" class="body">复核 approval key</text>
+<g filter="url(#shadow)"><rect x="1260" y="220" width="250" height="260" rx="22" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<text x="1282.0" y="268.0" class="heading">Repository</text>
+<text x="1282.0" y="330.0" class="mono">idempotency_key</text>
+<text x="1282.0" y="374.0" class="body">refund record</text>
+<path d="M1085 480 V548" stroke="#e28a24" stroke-width="3" marker-end="url(#orangeArrow)"/>
+<rect x="895" y="562" width="380" height="108" rx="18" fill="#fff8ef" stroke="#e28a24" stroke-width="2"/>
+<text x="925.0" y="602.0" class="orange">审批缺失</text>
+<text x="925.0" y="640.0" class="mono">ToolResult: approval_required</text>
+<path d="M1385 480 V548" stroke="#2e9f65" stroke-width="3" marker-end="url(#greenArrow)"/>
+<rect x="1290" y="562" width="250" height="108" rx="18" fill="#f1fbf5" stroke="#2e9f65" stroke-width="2"/>
+<text x="1318.0" y="602.0" class="green">幂等命中</text>
+<text x="1318.0" y="640.0" class="mono">复用 RefundRecord</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">审批缺失不会进入仓储；幂等命中不会创建第二笔退款，两条分支具有不同语义。</text>
+<text x="90.0" y="810.0" class="small">源码：tools/registry.py · tools/ecommerce.py · domain/repository.py</text>
+</svg>

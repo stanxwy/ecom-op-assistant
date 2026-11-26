@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">自由文本必须先收敛为结构化 RefundProposal</text>
+<text x="72.0" y="108.0" class="subtitle">订单事实与用户表达共同进入 messages；Pydantic 通过后才能写入 State</text>
+<path d="M310 360 H351" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<path d="M605 360 H646" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<path d="M900 360 H941" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<path d="M1195 360 H1236" stroke="#2f6bff" stroke-width="4" marker-end="url(#blueArrow)"/>
+<rect x="70" y="240" width="240" height="240" rx="22" fill="#fff" stroke="#31527c" stroke-width="2"/>
+<text x="94.0" y="286.0" class="heading">输入</text>
+<text x="94.0" y="340.0" class="body">用户请求</text>
+<text x="94.0" y="384.0" class="body">订单事实</text>
+<rect x="365" y="240" width="240" height="240" rx="22" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+<text x="389.0" y="286.0" class="heading">messages</text>
+<text x="389.0" y="340.0" class="body">system: 边界</text>
+<text x="389.0" y="384.0" class="body">user: 请求+事实</text>
+<rect x="660" y="240" width="240" height="240" rx="22" fill="#fff" stroke="#1f9d94" stroke-width="2"/>
+<text x="684.0" y="286.0" class="heading">模型 / Fixture</text>
+<text x="684.0" y="340.0" class="mono">with_structured_output</text>
+<text x="684.0" y="384.0" class="body">候选字段</text>
+<rect x="955" y="240" width="240" height="240" rx="22" fill="#fff" stroke="#e28a24" stroke-width="2"/>
+<text x="979.0" y="286.0" class="heading">Pydantic</text>
+<text x="979.0" y="340.0" class="body">RefundProposal</text>
+<text x="979.0" y="384.0" class="body">字段与类型校验</text>
+<rect x="1250" y="240" width="240" height="240" rx="22" fill="#fff" stroke="#2e9f65" stroke-width="2"/>
+<text x="1274.0" y="286.0" class="heading">State</text>
+<text x="1274.0" y="340.0" class="body">amount / reason</text>
+<text x="1274.0" y="384.0" class="body">evidence</text>
+<path d="M1075 480 V570" stroke="#d95252" stroke-width="4" marker-end="url(#redArrow)"/>
+<rect x="900" y="584" width="350" height="96" rx="18" fill="#fff3f3" stroke="#d95252" stroke-width="2"/>
+<text x="930.0" y="622.0" class="red">解析失败：停止写入 State</text>
+<text x="930.0" y="654.0" class="small">默认教学可显式切换 Fixture</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">结构化输出解决的是数据契约，不会自动提供权限、审批、幂等或业务验证。</text>
+<text x="90.0" y="810.0" class="small">源码：agent/planner.py · RefundProposal</text>
+</svg>

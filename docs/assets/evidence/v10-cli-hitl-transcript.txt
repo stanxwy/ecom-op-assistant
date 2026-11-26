@@ -1,0 +1,26 @@
+真实运行时间：2026-08-31（Asia/Shanghai）
+命令：python -m harness_course.cli --amount 299.00 --checkpoint-db .runtime/v10-courseware.sqlite
+
+--- PAUSE ---
+流程已暂停，待审批信息：
+request_id: REQ-8255f5c9
+order_id: ORDER-1001
+proposed_amount: 299.00
+policy_version: refund-v1
+reason: 商品到货破损
+risk: 高金额退款会产生资金副作用
+暂停前退款记录数：0
+输入 approve、edit 或 reject：approve
+
+--- RESUME ---
+approval_decision.action: approve
+approved_operations: refund:ORDER-1001:299.00
+refund_id: REFUND-0001
+amount: 299.00
+refund.status: succeeded
+verification.status: verified
+verification.verified: true
+最终 status: verified
+恢复后退款记录数：1
+
+说明：以上行从本次真实 PTY 输出中摘取；未展示与本图无关的完整 State 与 events 数组。

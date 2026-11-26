@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">同一 thread 的快照形成可诊断历史</text>
+<text x="72.0" y="108.0" class="subtitle">六个节点仅表示语义演进示例；快照数量不是稳定的生产断言</text>
+<path d="M80 520 H1520" stroke="#2f6bff" stroke-width="6" marker-end="url(#blueArrow)"/>
+<line x1="168.3" y1="430" x2="168.3" y2="506" stroke="#31527c" stroke-width="3"/>
+<circle cx="168.3" cy="520" r="11" fill="#31527c"/>
+<g filter="url(#shadow)"><rect x="50.0" y="190" width="236.7" height="240" rx="20" fill="#fff" stroke="#31527c" stroke-width="2"/></g>
+<text x="70.0" y="228.0" class="heading">S0</text>
+<text x="70.0" y="275.0" class="body">created</text>
+<text x="70.0" y="317.0" class="body">request / thread</text>
+<line x1="421.0" y1="430" x2="421.0" y2="506" stroke="#2f6bff" stroke-width="3"/>
+<circle cx="421.0" cy="520" r="11" fill="#2f6bff"/>
+<g filter="url(#shadow)"><rect x="302.7" y="190" width="236.7" height="240" rx="20" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="322.7" y="228.0" class="heading">S1</text>
+<text x="322.7" y="275.0" class="mono">order_loaded</text>
+<text x="322.7" y="317.0" class="body">order facts</text>
+<line x1="673.7" y1="430" x2="673.7" y2="506" stroke="#2f6bff" stroke-width="3"/>
+<circle cx="673.7" cy="520" r="11" fill="#2f6bff"/>
+<g filter="url(#shadow)"><rect x="555.3" y="190" width="236.7" height="240" rx="20" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="575.3" y="228.0" class="heading">S2</text>
+<text x="575.3" y="275.0" class="mono">proposal_ready</text>
+<text x="575.3" y="317.0" class="mono">amount=299</text>
+<line x1="926.3" y1="430" x2="926.3" y2="506" stroke="#e28a24" stroke-width="3"/>
+<circle cx="926.3" cy="520" r="11" fill="#e28a24"/>
+<g filter="url(#shadow)"><rect x="808.0" y="190" width="236.7" height="240" rx="20" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<text x="828.0" y="228.0" class="heading">S3</text>
+<text x="828.0" y="275.0" class="mono">approval_required</text>
+<text x="828.0" y="317.0" class="body">interrupt payload</text>
+<line x1="1179.0" y1="430" x2="1179.0" y2="506" stroke="#2f6bff" stroke-width="3"/>
+<circle cx="1179.0" cy="520" r="11" fill="#2f6bff"/>
+<g filter="url(#shadow)"><rect x="1060.7" y="190" width="236.7" height="240" rx="20" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="1080.7" y="228.0" class="heading">S4</text>
+<text x="1080.7" y="275.0" class="mono">refund_executed</text>
+<text x="1080.7" y="317.0" class="mono">refund_result</text>
+<line x1="1431.7" y1="430" x2="1431.7" y2="506" stroke="#2e9f65" stroke-width="3"/>
+<circle cx="1431.7" cy="520" r="11" fill="#2e9f65"/>
+<g filter="url(#shadow)"><rect x="1313.3" y="190" width="236.7" height="240" rx="20" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<text x="1333.3" y="228.0" class="heading">S5 · current</text>
+<text x="1333.3" y="275.0" class="body">verified</text>
+<text x="1333.3" y="317.0" class="body">verification</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">get_state() 读取 latest；get_state_history() 用于诊断，不修改任何历史快照。</text>
+<text x="90.0" y="810.0" class="small">源码：LangGraph get_state / get_state_history · tests/test_checkpoint.py</text>
+</svg>

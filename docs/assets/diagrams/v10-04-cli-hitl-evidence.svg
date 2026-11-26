@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#e28a24"/>
+<text x="72.0" y="72.0" class="title">真实 HITL CLI 运行证据</text>
+<text x="72.0" y="108.0" class="subtitle">此图排版自原始 PTY 输出摘录，不是模拟终端 UI；命令、审批输入和业务结果均来自实际运行</text>
+<style>.terminal{font:500 17px Consolas,'Microsoft YaHei',monospace;fill:#edf4ff}.terminalHead{font:700 21px Consolas,'Microsoft YaHei',monospace;fill:#fff}.terminalGood{font:700 17px Consolas,'Microsoft YaHei',monospace;fill:#70e0a4}</style>
+<rect x="60" y="160" width="720" height="520" rx="22" fill="#142747" stroke="#e28a24" stroke-width="3"/>
+<rect x="60" y="160" width="720" height="58" rx="20" fill="#e28a24"/>
+<text x="88.0" y="198.0" class="terminalHead">暂停阶段</text>
+<text x="88.0" y="252.0" class="terminal">流程已暂停，待审批信息：</text>
+<text x="88.0" y="291.0" class="terminal">request_id: REQ-8255f5c9</text>
+<text x="88.0" y="330.0" class="terminal">order_id: ORDER-1001</text>
+<text x="88.0" y="369.0" class="terminal">proposed_amount: 299.00</text>
+<text x="88.0" y="408.0" class="terminal">policy_version: refund-v1</text>
+<text x="88.0" y="447.0" class="terminal">reason: 商品到货破损</text>
+<text x="88.0" y="486.0" class="terminal">risk: 高金额退款会产生资金副作用</text>
+<text x="88.0" y="525.0" class="terminal">暂停前退款记录数：0</text>
+<text x="88.0" y="564.0" class="terminal">输入 approve、edit 或 reject：approve</text>
+<text x="88.0" y="603.0" class="terminal"></text>
+<rect x="820" y="160" width="720" height="520" rx="22" fill="#142747" stroke="#2e9f65" stroke-width="3"/>
+<rect x="820" y="160" width="720" height="58" rx="20" fill="#2e9f65"/>
+<text x="848.0" y="198.0" class="terminalHead">恢复阶段</text>
+<text x="848.0" y="252.0" class="terminal">approval_decision.action: approve</text>
+<text x="848.0" y="291.0" class="terminal">approved_operations: refund:ORDER-1001:299.00</text>
+<text x="848.0" y="330.0" class="terminal">refund_id: REFUND-0001</text>
+<text x="848.0" y="369.0" class="terminal">amount: 299.00</text>
+<text x="848.0" y="408.0" class="terminal">refund.status: succeeded</text>
+<text x="848.0" y="447.0" class="terminalGood">verification.status: verified</text>
+<text x="848.0" y="486.0" class="terminalGood">verification.verified: true</text>
+<text x="848.0" y="525.0" class="terminalGood">最终 status: verified</text>
+<text x="848.0" y="564.0" class="terminalGood">恢复后退款记录数：1</text>
+<path d="M780 420 H806" stroke="#e28a24" stroke-width="5" marker-end="url(#orangeArrow)"/>
+<text x="800.0" y="394.0" class="orange" text-anchor="middle">approve</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">暂停前没有退款副作用；恢复同一 thread 后只产生一条记录，并由写后验证得出 verified。</text>
+<text x="90.0" y="810.0" class="small">原始摘录：courseware/assets/evidence/v10-cli-hitl-transcript.txt</text>
+</svg>

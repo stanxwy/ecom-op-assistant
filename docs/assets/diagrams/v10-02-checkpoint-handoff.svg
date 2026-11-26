@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#e28a24"/>
+<text x="72.0" y="72.0" class="title">人工决定通过 Checkpoint 恢复到同一 thread</text>
+<text x="72.0" y="108.0" class="subtitle">进程内图对象不会跨边界传递；interrupt payload 与 State 由 SQLite Checkpoint 保存</text>
+<path d="M460 370 H591" stroke="#e28a24" stroke-width="4" marker-end="url(#orangeArrow)"/>
+<path d="M995 370 H1126" stroke="#2e9f65" stroke-width="4" marker-end="url(#greenArrow)"/>
+<path d="M1335 164 V206" stroke="#e28a24" stroke-width="4" marker-end="url(#orangeArrow)"/>
+<g filter="url(#shadow)"><rect x="70" y="220" width="390" height="300" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="100.0" y="272.0" class="heading">进程 A</text>
+<text x="100.0" y="332.0" class="mono">invoke()</text>
+<text x="100.0" y="380.0" class="mono">interrupt(payload)</text>
+<text x="100.0" y="428.0" class="mono">status=approval_required</text>
+<g filter="url(#shadow)"><rect x="605" y="220" width="390" height="300" rx="24" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<text x="635.0" y="272.0" class="heading">SQLite Checkpoint</text>
+<text x="635.0" y="332.0" class="mono">thread_id</text>
+<text x="635.0" y="380.0" class="mono">checkpoint state</text>
+<text x="635.0" y="428.0" class="mono">interrupt payload</text>
+<g filter="url(#shadow)"><rect x="1140" y="220" width="390" height="300" rx="24" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<text x="1170.0" y="272.0" class="heading">进程 B</text>
+<text x="1170.0" y="332.0" class="mono">Command(resume=decision)</text>
+<text x="1170.0" y="380.0" class="mono">same thread_id</text>
+<text x="1170.0" y="428.0" class="mono">execute + verify</text>
+<rect x="1160" y="142" width="350" height="54" rx="16" fill="#fff8ef" stroke="#e28a24" stroke-width="2"/>
+<text x="1190.0" y="177.0" class="orange">外部人工决定：approve / edit / reject</text>
+<rect x="605" y="566" width="390" height="90" rx="18" fill="#f1fbf5" stroke="#2e9f65" stroke-width="2"/>
+<text x="635.0" y="604.0" class="heading">业务仓储独立存在</text>
+<text x="635.0" y="638.0" class="mono">refund record 不存于 Checkpoint</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">恢复不是重跑：必须使用同一 thread_id；最终退款事实仍由独立业务仓储提供。</text>
+<text x="90.0" y="810.0" class="small">源码：harness/approval.py · agent/graph.py · Demo：09_hitl_resume</text>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">提示注入仍必须连续通过四道确定性防线</text>
+<text x="72.0" y="108.0" class="subtitle">模型文本不能创建权限或审批；高风险退款与普通输入进入同一控制路径</text>
+<path d="M409.0 407 H433.0" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M786.0 407 H810.0" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M1163.0 407 H1187.0" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<g filter="url(#shadow)"><rect x="60.0" y="242" width="349.0" height="330" rx="24" fill="#fff" stroke="#31527c" stroke-width="2"/></g>
+<path d="M60.0 266 Q60.0 242 84.0 242 H385.0 Q409.0 242 409.0 266 V324 H60.0z" fill="#31527c"/>
+<text x="84.0" y="294.0" class="white">图路由</text>
+<text x="84.0" y="370.0" class="body">policy risk</text>
+<text x="84.0" y="412.0" class="body">interrupt</text>
+<g filter="url(#shadow)"><rect x="437.0" y="242" width="349.0" height="330" rx="24" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<path d="M437.0 266 Q437.0 242 461.0 242 H762.0 Q786.0 242 786.0 266 V324 H437.0z" fill="#e28a24"/>
+<text x="461.0" y="294.0" class="white">恢复证据</text>
+<text x="461.0" y="370.0" class="body">order + amount</text>
+<text x="461.0" y="412.0" class="mono">operation_key</text>
+<g filter="url(#shadow)"><rect x="814.0" y="242" width="349.0" height="330" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<path d="M814.0 266 Q814.0 242 838.0 242 H1139.0 Q1163.0 242 1163.0 266 V324 H814.0z" fill="#2f6bff"/>
+<text x="838.0" y="294.0" class="white">工具复核</text>
+<text x="838.0" y="370.0" class="body">permission</text>
+<text x="838.0" y="412.0" class="mono">approved_operations</text>
+<g filter="url(#shadow)"><rect x="1191.0" y="242" width="349.0" height="330" rx="24" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<path d="M1191.0 266 Q1191.0 242 1215.0 242 H1516.0 Q1540.0 242 1540.0 266 V324 H1191.0z" fill="#2e9f65"/>
+<text x="1215.0" y="294.0" class="white">写后验证</text>
+<text x="1215.0" y="370.0" class="body">idempotent refund</text>
+<text x="1215.0" y="412.0" class="body">verified record</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">本图证明提示不能绕过已实现边界，不声称解决所有提示注入或社会工程攻击。</text>
+<text x="90.0" y="810.0" class="small">源码：agent/graph.py · harness/approval.py · tools/refund.py · verification.py</text>
+</svg>

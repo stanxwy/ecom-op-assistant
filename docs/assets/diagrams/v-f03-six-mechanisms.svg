@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+    <style>
+      .title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}.subtitle{font:400 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.group{font:700 18px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#ffffff;letter-spacing:2px}.cardTitle{font:700 22px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}.cardText{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}.artifact{font:700 17px Consolas,'Microsoft YaHei',monospace;fill:#2f6bff}.bandTitle{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#167d78}.bandText{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#476779}.small{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f6f8fc"/><rect width="1600" height="14" fill="#1f9d94"/>
+  <text x="72" y="72" class="title">六组 Harness 机制如何协同</text>
+  <text x="72" y="108" class="subtitle">机制按输入治理、运行控制和结果安全分层；持久化与观测贯穿整条控制链</text>
+
+  <g filter="url(#shadow)">
+    <rect x="72" y="156" width="1456" height="136" rx="24" fill="#ffffff"/>
+    <rect x="72" y="156" width="178" height="136" rx="24" fill="#31527c"/><rect x="224" y="156" width="26" height="136" fill="#31527c"/>
+    <text x="112" y="215" class="group">输入治理</text><text x="112" y="246" class="group">INPUT</text>
+    <rect x="286" y="177" width="430" height="94" rx="18" fill="#eef8f7" stroke="#1f9d94" stroke-width="2"/>
+    <text x="318" y="213" class="cardTitle">上下文与记忆治理</text><text x="318" y="242" class="cardText">预算、来源、隔离、生命周期</text>
+    <text x="804" y="214" class="artifact">ContextPacket</text><text x="804" y="244" class="cardText">只把受控事实交给模型</text>
+
+    <rect x="72" y="318" width="1456" height="180" rx="24" fill="#ffffff"/>
+    <rect x="72" y="318" width="178" height="180" rx="24" fill="#2f6bff"/><rect x="224" y="318" width="26" height="180" fill="#2f6bff"/>
+    <text x="112" y="392" class="group">运行控制</text><text x="112" y="423" class="group">RUNTIME</text>
+    <rect x="286" y="345" width="430" height="126" rx="18" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/>
+    <text x="318" y="384" class="cardTitle">状态与决策约束</text><text x="318" y="416" class="cardText">显式状态、计划转换、版本化策略</text><text x="318" y="446" class="artifact">RefundProposal</text>
+    <rect x="752" y="345" width="430" height="126" rx="18" fill="#eef4ff" stroke="#2f6bff" stroke-width="2"/>
+    <text x="784" y="384" class="cardTitle">工具与副作用控制</text><text x="784" y="416" class="cardText">Schema、权限、审批、幂等键</text><text x="784" y="446" class="artifact">ToolResult</text>
+    <path d="M716 408 H738" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/>
+    <text x="1230" y="388" class="cardText">建议先约束</text><text x="1230" y="420" class="cardText">再允许写入</text>
+
+    <rect x="72" y="524" width="1456" height="136" rx="24" fill="#ffffff"/>
+    <rect x="72" y="524" width="178" height="136" rx="24" fill="#2e9f65"/><rect x="224" y="524" width="26" height="136" fill="#2e9f65"/>
+    <text x="112" y="583" class="group">结果安全</text><text x="112" y="614" class="group">RESULT</text>
+    <rect x="286" y="545" width="430" height="94" rx="18" fill="#f1fbf5" stroke="#2e9f65" stroke-width="2"/>
+    <text x="318" y="581" class="cardTitle">验证与人工安全边界</text><text x="318" y="610" class="cardText">回读事实；高风险动作由人决定</text>
+    <text x="804" y="582" class="artifact">VerificationResult</text><text x="804" y="612" class="cardText">最终答复只复述已验证事实</text>
+  </g>
+
+  <path d="M501 271 V331" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/><text x="519" y="311" class="small">受控输入</text>
+  <path d="M967 471 V531" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/><text x="985" y="511" class="small">副作用证据</text>
+
+  <rect x="72" y="696" width="704" height="90" rx="20" fill="#e9f8f6" stroke="#1f9d94" stroke-width="2"/>
+  <text x="104" y="733" class="bandTitle">持久化与恢复</text><text x="104" y="763" class="bandText">Checkpoint 保存运行态；Store 保存跨线程业务记忆</text>
+  <rect x="800" y="696" width="728" height="90" rx="20" fill="#e9f8f6" stroke="#1f9d94" stroke-width="2"/>
+  <text x="832" y="733" class="bandTitle">可观测与评估</text><text x="832" y="763" class="bandText">Trace 串起决策证据；Eval 把风险场景固化为回归门槛</text>
+  <text x="72" y="840" class="small">章节映射：ch03–06 运行控制 · ch07–08 输入治理 · ch09–10 结果安全 · ch11–12 横切能力</text>
+</svg>

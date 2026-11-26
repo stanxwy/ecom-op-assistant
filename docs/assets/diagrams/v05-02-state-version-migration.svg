@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#e28a24"/>
+<text x="72.0" y="72.0" class="title">图入口按 state_version 显式迁移或拒绝</text>
+<text x="72.0" y="108.0" class="subtitle">迁移器只支持已知旧版本；未来版本不会被旧程序静默解释</text>
+<g filter="url(#shadow)"><rect x="570" y="170" width="460" height="160" rx="24" fill="#fff" stroke="#e28a24" stroke-width="3"/></g>
+<text x="610.0" y="218.0" class="heading">读取 state_version</text>
+<text x="610.0" y="260.0" class="mono">CURRENT_STATE_VERSION=1</text>
+<path d="M800 330 V352" stroke="#e28a24" stroke-width="3"/>
+<polygon points="800,352 822,374 800,396 778,374" fill="#fff8ef" stroke="#e28a24" stroke-width="3"/>
+<path d="M800 396 V420 H300 V450" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M800 396 V420 H800 V450" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<path d="M800 396 V420 H1240 V450" fill="none" stroke="#2f6bff" stroke-width="3" marker-end="url(#blueArrow)"/>
+<g filter="url(#shadow)"><rect x="110" y="458" width="380" height="220" rx="22" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<text x="138.0" y="504.0" class="heading">version = 0</text>
+<text x="138.0" y="548.0" class="body">补 events / errors</text>
+<text x="138.0" y="586.0" class="mono">run_id ← request_id</text>
+<text x="138.0" y="624.0" class="mono">升级为 version=1</text>
+<g filter="url(#shadow)"><rect x="570" y="458" width="380" height="220" rx="22" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<text x="598.0" y="504.0" class="heading">version = 1</text>
+<text x="598.0" y="548.0" class="body">当前版本</text>
+<text x="598.0" y="586.0" class="body">原样通过</text>
+<text x="598.0" y="624.0" class="body">不重复追加 reducer 字段</text>
+<g filter="url(#shadow)"><rect x="1030" y="458" width="380" height="220" rx="22" fill="#fff" stroke="#d95252" stroke-width="2"/></g>
+<text x="1058.0" y="504.0" class="heading">version &gt; 1</text>
+<text x="1058.0" y="548.0" class="body">未知未来版本</text>
+<text x="1058.0" y="586.0" class="body">raise ValueError</text>
+<text x="1058.0" y="624.0" class="body">停止进入主图</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">迁移只返回新增字段；events 与 errors 不能作为节点增量重复拼接。</text>
+<text x="90.0" y="810.0" class="small">源码：harness/checkpointing.py::migrate_state · agent/graph.py::initialize_state</text>
+</svg>

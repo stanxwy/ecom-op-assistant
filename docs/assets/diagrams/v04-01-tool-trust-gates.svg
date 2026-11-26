@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+    <marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+    <style>
+      .title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}.subtitle{font:400 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.gateNo{font:700 17px Arial,sans-serif;fill:#fff}.gateTitle{font:700 19px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}.gateText{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}.code{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}.reject{font:700 14px Consolas,'Microsoft YaHei',monospace;fill:#c23e3e}.trusted{font:700 18px Consolas,'Microsoft YaHei',monospace;fill:#167d78}.note{font:700 18px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}.small{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f6f8fc"/><rect width="1600" height="14" fill="#2f6bff"/>
+  <text x="72" y="72" class="title">工具调用必须连续通过五道门</text>
+  <text x="72" y="108" class="subtitle">工具出现在模型上下文中，不代表模型拥有执行权限；任一道门未通过都停止后续执行</text>
+
+  <rect x="72" y="154" width="1456" height="92" rx="20" fill="#e9f8f6" stroke="#1f9d94" stroke-width="2"/>
+  <text x="102" y="192" class="trusted">ToolContext</text><text x="272" y="192" class="gateText">由可信运行时注入：actor_user_id · permissions · approved_operations</text>
+  <text x="102" y="222" class="gateText">模型只能提交 ToolCall 参数，不能伪造调用身份、服务端权限或已批准操作集合</text>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(72 310)"><rect width="250" height="188" rx="22" fill="#fff" stroke="#9eb6dc" stroke-width="2"/><circle cx="32" cy="32" r="20" fill="#31527c"/><text x="27" y="39" class="gateNo">1</text><text x="62" y="39" class="gateTitle">模型可见性</text><text x="24" y="83" class="gateText">按权限裁剪工具列表</text><text x="24" y="116" class="code">as_langchain_tools()</text><text x="24" y="154" class="gateText">未授权：工具不暴露</text></g>
+    <g transform="translate(366 310)"><rect width="250" height="188" rx="22" fill="#fff" stroke="#9eb6dc" stroke-width="2"/><circle cx="32" cy="32" r="20" fill="#31527c"/><text x="27" y="39" class="gateNo">2</text><text x="62" y="39" class="gateTitle">注册与服务端权限</text><text x="24" y="83" class="gateText">名称存在且权限再次通过</text><text x="24" y="116" class="code">ToolRegistry.invoke()</text><text x="24" y="154" class="reject">not_found · forbidden</text></g>
+    <g transform="translate(660 310)"><rect width="250" height="188" rx="22" fill="#fff" stroke="#9eb6dc" stroke-width="2"/><circle cx="32" cy="32" r="20" fill="#31527c"/><text x="27" y="39" class="gateNo">3</text><text x="62" y="39" class="gateTitle">Schema 校验</text><text x="24" y="83" class="gateText">类型、范围和必填字段</text><text x="24" y="116" class="code">args_model.model_validate</text><text x="24" y="154" class="reject">invalid_argument</text></g>
+    <g transform="translate(954 310)"><rect width="250" height="188" rx="22" fill="#fff" stroke="#9eb6dc" stroke-width="2"/><circle cx="32" cy="32" r="20" fill="#31527c"/><text x="27" y="39" class="gateNo">4</text><text x="62" y="39" class="gateTitle">订单业务规则</text><text x="24" y="83" class="gateText">归属与实付金额上限</text><text x="24" y="116" class="code">owner / paid_amount</text><text x="24" y="154" class="reject">forbidden · conflict</text></g>
+    <g transform="translate(1248 310)"><rect width="280" height="188" rx="22" fill="#fff8ef" stroke="#e28a24" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="#e28a24"/><text x="27" y="39" class="gateNo">5</text><text x="62" y="39" class="gateTitle">授权与操作凭据</text><text x="24" y="83" class="gateText">审批绑定本次具体操作</text><text x="24" y="116" class="code">approval + operation_key</text><text x="24" y="154" class="reject">approval_required</text></g>
+  </g>
+  <path d="M322 404 H350" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/><path d="M616 404 H644" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/><path d="M910 404 H938" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/><path d="M1204 404 H1232" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="334" y="382" class="gateText">通过</text><text x="628" y="382" class="gateText">通过</text><text x="922" y="382" class="gateText">通过</text><text x="1216" y="382" class="gateText">通过</text>
+
+  <path d="M197 498 V586" stroke="#d95252" stroke-width="3" marker-end="url(#redArrow)"/><path d="M491 498 V586" stroke="#d95252" stroke-width="3" marker-end="url(#redArrow)"/><path d="M785 498 V586" stroke="#d95252" stroke-width="3" marker-end="url(#redArrow)"/><path d="M1079 498 V586" stroke="#d95252" stroke-width="3" marker-end="url(#redArrow)"/><path d="M1388 498 V586" stroke="#d95252" stroke-width="3" marker-end="url(#redArrow)"/>
+  <rect x="72" y="594" width="1456" height="80" rx="18" fill="#fff3f3" stroke="#d95252" stroke-width="2"/>
+  <text x="104" y="626" class="gateTitle">拒绝轨道</text><text x="104" y="654" class="gateText">第 1 门不暴露工具；第 2–5 门返回可测试的 ToolResult；任何拒绝都不会调用退款写入逻辑</text>
+
+  <path d="M1528 404 H1560 V718 H1236" fill="none" stroke="#2f6bff" stroke-width="4" marker-end="url(#arrow)"/>
+  <rect x="874" y="704" width="346" height="82" rx="18" fill="#f1fbf5" stroke="#2e9f65" stroke-width="3"/>
+  <text x="902" y="739" class="gateTitle">全部通过后调用 handler</text><text x="902" y="768" class="code">ToolResult(ok=true, data=...)</text>
+  <rect x="72" y="704" width="610" height="82" rx="18" fill="#fff8ef" stroke="#e28a24" stroke-width="2"/>
+  <text x="102" y="739" class="note">Prompt 不是安全边界</text><text x="302" y="739" class="gateText">关键约束必须写在运行时代码中</text><text x="102" y="768" class="gateText">“请勿越权”无法替代 Schema、权限、审批和幂等校验</text>
+  <text x="72" y="850" class="small">对应主项目：harness_course/tools/contracts.py · registry.py · runtime.py · Demo：03_tool_contract_gate</text>
+</svg>

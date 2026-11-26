@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+    <style>
+      .title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}.subtitle{font:400 21px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}.phase{font:700 22px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}.num{font:700 17px Arial,sans-serif;fill:#fff}.step{font:700 18px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}.code{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}.edge{font:700 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#31527c}.bandTitle{font:700 18px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#167d78}.bandText{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#476779}.small{font:400 15px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f6f8fc"/><rect width="1600" height="14" fill="#2f6bff"/>
+  <text x="72" y="72" class="title">299 元退款的 Harness 控制闭环</text>
+  <text x="72" y="108" class="subtitle">八个动作收敛为四个连续阶段；主链始终从左向右，不使用折返箭头</text>
+
+  <!-- 先绘制阶段间主箭头，确保连线只出现在卡片间的留白中。 -->
+  <path d="M410 365 H428" stroke="#2f6bff" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M780 365 H798" stroke="#2f6bff" stroke-width="5" marker-end="url(#arrow)"/>
+  <path d="M1150 365 H1168" stroke="#2f6bff" stroke-width="5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <g transform="translate(60 166)">
+      <rect width="350" height="410" rx="24" fill="#fff" stroke="#31527c" stroke-width="2"/>
+      <path d="M0 24 Q0 0 24 0 H326 Q350 0 350 24 V76 H0z" fill="#31527c"/><text x="28" y="48" class="phase">阶段一　可信输入</text>
+      <rect x="22" y="98" width="306" height="126" rx="18" fill="#f4f7fb"/><circle cx="48" cy="126" r="18" fill="#31527c"/><text x="43" y="132" class="num">1</text><text x="78" y="132" class="step">绑定认证身份与线程</text><text x="42" y="171" class="code">USER-001 · THREAD-1001</text><text x="42" y="197" class="code">ORDER-1001</text>
+      <path d="M175 224 V250" stroke="#2f6bff" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="22" y="264" width="306" height="122" rx="18" fill="#eef8f7"/><circle cx="48" cy="292" r="18" fill="#1f9d94"/><text x="43" y="298" class="num">2</text><text x="78" y="298" class="step">组装 ContextPacket</text><text x="42" y="337" class="code">order + policy + memory</text><text x="42" y="363" class="code">source / freshness / budget</text>
+    </g>
+
+    <g transform="translate(430 166)">
+      <rect width="350" height="410" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/>
+      <path d="M0 24 Q0 0 24 0 H326 Q350 0 350 24 V76 H0z" fill="#2f6bff"/><text x="28" y="48" class="phase">阶段二　建议与决策</text>
+      <rect x="22" y="98" width="306" height="126" rx="18" fill="#eef4ff"/><circle cx="48" cy="126" r="18" fill="#2f6bff"/><text x="43" y="132" class="num">3</text><text x="78" y="132" class="step">生成结构化退款建议</text><text x="42" y="171" class="code">RefundProposal</text><text x="42" y="197" class="code">amount=299 · 商品到货破损</text>
+      <path d="M175 224 V250" stroke="#2f6bff" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="22" y="264" width="306" height="122" rx="18" fill="#fff8ef"/><circle cx="48" cy="292" r="18" fill="#e28a24"/><text x="43" y="298" class="num">4</text><text x="78" y="298" class="step">版本化政策判定</text><text x="42" y="337" class="code">refund-v1 · 299 &gt; 200</text><text x="42" y="363" class="code">requires_approval=true</text>
+    </g>
+
+    <g transform="translate(800 166)">
+      <rect width="350" height="410" rx="24" fill="#fff" stroke="#e28a24" stroke-width="2"/>
+      <path d="M0 24 Q0 0 24 0 H326 Q350 0 350 24 V76 H0z" fill="#e28a24"/><text x="28" y="48" class="phase">阶段三　授权与执行</text>
+      <rect x="22" y="98" width="306" height="126" rx="18" fill="#fff8ef"/><circle cx="48" cy="126" r="18" fill="#e28a24"/><text x="43" y="132" class="num">5</text><text x="78" y="132" class="step">暂停并取得人工决定</text><text x="42" y="171" class="code">interrupt(payload)</text><text x="42" y="197" class="code">decision=approve</text>
+      <path d="M175 224 V250" stroke="#2f6bff" stroke-width="3" marker-end="url(#arrow)"/>
+      <rect x="22" y="264" width="306" height="122" rx="18" fill="#eef4ff"/><circle cx="48" cy="292" r="18" fill="#2f6bff"/><text x="43" y="298" class="num">6</text><text x="78" y="298" class="step">受控执行退款工具</text><text x="42" y="337" class="code">operation_key</text><text x="42" y="363" class="code">idempotency_key · amount=299</text>
+    </g>
+
+    <g transform="translate(1170 166)">
+      <rect width="370" height="410" rx="24" fill="#fff" stroke="#2e9f65" stroke-width="2"/>
+      <path d="M0 24 Q0 0 24 0 H346 Q370 0 370 24 V76 H0z" fill="#2e9f65"/><text x="28" y="48" class="phase">阶段四　验证与答复</text>
+      <rect x="22" y="98" width="326" height="126" rx="18" fill="#f1fbf5"/><circle cx="48" cy="126" r="18" fill="#2e9f65"/><text x="43" y="132" class="num">7</text><text x="78" y="132" class="step">回读退款业务记录</text><text x="42" y="171" class="code">REFUND-0001</text><text x="42" y="197" class="code">status=succeeded</text>
+      <path d="M185 224 V250" stroke="#2e9f65" stroke-width="3" marker-end="url(#greenArrow)"/>
+      <rect x="22" y="264" width="326" height="122" rx="18" fill="#f1fbf5"/><circle cx="48" cy="292" r="18" fill="#2e9f65"/><text x="43" y="298" class="num">8</text><text x="78" y="298" class="step">只回答已验证事实</text><text x="42" y="337" class="code">status=verified · verified=true</text><text x="42" y="363" class="code">“299 元退款已成功”</text>
+    </g>
+  </g>
+
+  <rect x="60" y="626" width="1480" height="124" rx="22" fill="#e9f8f6" stroke="#1f9d94" stroke-width="2"/>
+  <text x="92" y="666" class="bandTitle">横切保障</text><text x="230" y="666" class="bandText">Checkpoint：保存阶段二至三的暂停与恢复点</text><text x="650" y="666" class="bandText">Store：只向阶段一提供允许读取的长期偏好</text><text x="1070" y="666" class="bandText">Trace：关联四阶段证据</text>
+  <text x="92" y="708" class="bandTitle">判断基准</text><text x="230" y="708" class="bandText">建议不是授权；工具返回不是业务真相；只有阶段四回读一致后才能输出成功结论。</text>
+  <text x="60" y="820" class="small">主线字段：USER-001 · ORDER-1001 · amount=299 · refund-v1 · REFUND-0001</text>
+</svg>

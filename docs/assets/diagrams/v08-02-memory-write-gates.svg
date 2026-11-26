@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17345f" flood-opacity="0.11"/></filter>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f6bff"/></marker>
+<marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2e9f65"/></marker>
+<marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#e28a24"/></marker>
+<marker id="redArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d95252"/></marker>
+<style>
+.title{font:700 40px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#142747}
+.subtitle{font:400 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.heading{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.white{font:700 20px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#fff}
+.body{font:400 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#53667f}
+.strong{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#17345f}
+.small{font:400 14px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#5b6b83}
+.mono{font:600 14px Consolas,'Microsoft YaHei',monospace;fill:#53667f}
+.green{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#227f54}
+.orange{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c46d10}
+.red{font:700 16px 'Microsoft YaHei','Noto Sans SC',Arial,sans-serif;fill:#c23e3e}
+</style>
+</defs>
+<rect width="1600" height="900" fill="#f6f8fc"/>
+<rect width="1600" height="14" fill="#2f6bff"/>
+<text x="72.0" y="72.0" class="title">候选记忆必须连续通过代码审核</text>
+<text x="72.0" y="108.0" class="subtitle">模型只能提出 MemoryCandidate，不能直接调用 Store.put</text>
+<path d="M283.3 407 H307.3" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M534.7 407 H558.7" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M786.0 407 H810.0" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M1037.3 407 H1061.3" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<path d="M1288.7 407 H1312.7" stroke="#2f6bff" stroke-width="5" marker-end="url(#blueArrow)"/>
+<g filter="url(#shadow)"><rect x="60.0" y="242" width="223.3" height="330" rx="24" fill="#fff" stroke="#31527c" stroke-width="2"/></g>
+<path d="M60.0 266 Q60.0 242 84.0 242 H259.3 Q283.3 242 283.3 266 V324 H60.0z" fill="#31527c"/>
+<text x="84.0" y="294.0" class="white">候选</text>
+<text x="84.0" y="370.0" class="body">MemoryCandidate</text>
+<text x="84.0" y="412.0" class="body">type / content</text>
+<text x="84.0" y="454.0" class="body">source / confidence</text>
+<g filter="url(#shadow)"><rect x="311.3" y="242" width="223.3" height="330" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<path d="M311.3 266 Q311.3 242 335.3 242 H510.7 Q534.7 242 534.7 266 V324 H311.3z" fill="#2f6bff"/>
+<text x="335.3" y="294.0" class="white">作用域</text>
+<text x="335.3" y="370.0" class="mono">tenant_id 非空</text>
+<text x="335.3" y="412.0" class="mono">user_id 非空</text>
+<text x="335.3" y="454.0" class="body">拒绝共享 namespace</text>
+<g filter="url(#shadow)"><rect x="562.7" y="242" width="223.3" height="330" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<path d="M562.7 266 Q562.7 242 586.7 242 H762.0 Q786.0 242 786.0 266 V324 H562.7z" fill="#2f6bff"/>
+<text x="586.7" y="294.0" class="white">类型白名单</text>
+<text x="586.7" y="370.0" class="mono">contact_channel</text>
+<text x="586.7" y="412.0" class="mono">pickup_preference</text>
+<text x="586.7" y="454.0" class="body">拒绝 transaction</text>
+<g filter="url(#shadow)"><rect x="814.0" y="242" width="223.3" height="330" rx="24" fill="#fff" stroke="#2f6bff" stroke-width="2"/></g>
+<path d="M814.0 266 Q814.0 242 838.0 242 H1013.3 Q1037.3 242 1037.3 266 V324 H814.0z" fill="#2f6bff"/>
+<text x="838.0" y="294.0" class="white">置信度</text>
+<text x="838.0" y="370.0" class="mono">minimum=0.8</text>
+<text x="838.0" y="412.0" class="body">低分只留当前事件</text>
+<g filter="url(#shadow)"><rect x="1065.3" y="242" width="223.3" height="330" rx="24" fill="#fff" stroke="#e28a24" stroke-width="2"/></g>
+<path d="M1065.3 266 Q1065.3 242 1089.3 242 H1264.7 Q1288.7 242 1288.7 266 V324 H1065.3z" fill="#e28a24"/>
+<text x="1089.3" y="294.0" class="white">敏感检查</text>
+<text x="1089.3" y="370.0" class="body">密码 / token</text>
+<text x="1089.3" y="412.0" class="body">银行卡 / 验证码</text>
+<text x="1089.3" y="454.0" class="body">命中则拒绝</text>
+<g filter="url(#shadow)"><rect x="1316.7" y="242" width="223.3" height="330" rx="24" fill="#fff" stroke="#2e9f65" stroke-width="2"/></g>
+<path d="M1316.7 266 Q1316.7 242 1340.7 242 H1516.0 Q1540.0 242 1540.0 266 V324 H1316.7z" fill="#2e9f65"/>
+<text x="1340.7" y="294.0" class="white">Store</text>
+<text x="1340.7" y="370.0" class="body">upsert</text>
+<text x="1340.7" y="412.0" class="mono">accepted=true</text>
+<text x="1340.7" y="454.0" class="body">版本递增</text>
+<rect x="60" y="744" width="1480" height="86" rx="20" fill="#eaf0fb"/>
+<text x="90.0" y="780.0" class="heading">读图结论</text>
+<text x="230.0" y="780.0" class="body">任何拒绝都返回明确 reason；高置信度也不能覆盖敏感信息禁写规则。</text>
+<text x="90.0" y="810.0" class="small">源码：MemoryManager.review_and_write() · MemoryPolicy</text>
+</svg>
